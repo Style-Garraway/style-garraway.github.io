@@ -374,6 +374,7 @@ const COMPETENCES = [
       { nom: "Usage raisonné des assistants IA", ou: "AI Fluency: Framework & Foundations, Claude Academy — et AI Fluency for Students, Anthropic" },
       { nom: "Méthodes de travail assistées par IA — découpage en étapes, points de contrôle", ou: "Applied AI Foundations, OpenAI Academy — novembre 2026" },
       { nom: "Agents IA — cadrage de la tâche et vérification du résultat", ou: "Agents and Workflows, OpenAI Academy — parcours Apply AI at Work terminé, novembre 2026" },
+      { nom: "Collaboration entre personnes et agents IA", ou: "Claude Academy — Building effective human-agent teams (bêta), 21 novembre 2026" },
       { nom: "Analyse de texte avec Azure Language", ou: "Deux modules Microsoft Learn — analyse de texte et agent relié à un serveur MCP, novembre 2026" }
     ]
   }
@@ -968,6 +969,45 @@ const CERTIFICATIONS = [
     categorie: "Intelligence artificielle : badges et certificats",
     intro: "Des parcours suivis en autonomie, hors référentiel du BTS. Les quatre titres OpenAI Academy se vérifient en ligne : chaque évaluation a été réussie avec au moins 80 %, et chaque titre est valable six mois.",
     items: [
+      /* ANTHROPIC — trois titres vus sur ton profil LinkedIn (rubrique
+         Licences et certifications), chacun avec son lien de verification.
+         Visuels maison (officiel:false) : l'organisme ne fournit pas d'image. */
+      {
+        nom: "Claude Code 101 (badge Claude Academy)",
+        organisme: "Claude Academy (Anthropic)",
+        date: "21 novembre 2026",
+        badge: "assets/certifs/vignette-claude-academy-claude-code-101.svg",
+        officiel: false,
+        apercu: "",
+        fichier: "",
+        poids: "",
+        verif: "https://academy.claude.com/verify/8fdb129820dd28ea5824899af4e060e5",
+        couvre: "Badge de réussite du cours Claude Code 101. Le même intitulé figure plus bas avec l'attestation PDF."
+      },
+      {
+        nom: "Building effective human-agent teams (beta)",
+        organisme: "Claude Academy (Anthropic)",
+        date: "21 novembre 2026",
+        badge: "assets/certifs/vignette-claude-academy-human-agent-teams.svg",
+        officiel: false,
+        apercu: "",
+        fichier: "",
+        poids: "",
+        verif: "https://academy.claude.com/verify/aa9e328e4a51b77d3a3899125614bba0",
+        couvre: "Badge de réussite du cours sur la constitution d'équipes efficaces entre personnes et agents IA, en version bêta."
+      },
+      {
+        nom: "Claude 101",
+        organisme: "Anthropic",
+        date: "novembre 2026",
+        badge: "assets/certifs/vignette-anthropic-claude-101.svg",
+        officiel: false,
+        apercu: "",
+        fichier: "",
+        poids: "",
+        verif: "https://verify.skilljar.com/c/hkutdmzs6ehc",
+        couvre: "Certificat de réussite du cours Claude 101, délivré via Skilljar."
+      },
       /* OPENAI ACADEMY — le parcours « Apply AI at Work » : trois cours, chacun
          avec son badge, puis un certificat de fin de parcours. Les quatre
          titres viennent de ton portefeuille public (champ openaiAcademy, en
