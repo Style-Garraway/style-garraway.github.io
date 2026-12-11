@@ -337,7 +337,8 @@ const COMPETENCES = [
       { nom: "OCS Inventory NG 2.12.1",         etat: "service", ou: "TP n°3 Bloc 2 — inventaire automatique et remontée vers GLPI" },
       { nom: "ITIL — gestion des configurations", etat: "rodage", ou: "TP n°3 Bloc 2 — CMDB et éléments de configuration" },
       { nom: "Documentation technique", etat: "service", ou: "TP n°6, n°7 et TP n°1 Bloc 2 — documentation de 98 pages" },
-      { nom: "Supervision — Nagios Core 4.5.11, NSClient++, sonde check_nt", ou: "TP n°8 Bloc 2 — hôte SRVAD et 4 services surveillés avec seuils, alerte validée par l'arrêt de l'agent" }
+      { nom: "Supervision — Nagios Core 4.5.11, NSClient++, sonde check_nt", ou: "TP n°8 Bloc 2 — hôte SRVAD et 4 services surveillés avec seuils, alerte validée par l'arrêt de l'agent" },
+      { nom: "Supervision d'un serveur Linux — NRPE 4.1.0, plugins Nagios, scripts de contrôle", ou: "TP n°8 Bis Bloc 2 — hôte SRVWEB et 7 services (utilisateurs, disque, uptime, CPU, mémoire, Apache2, HTTP) tous en OK" }
     ]
   },
 
@@ -668,8 +669,8 @@ const PROJETS = [
     ],
 
     illustration: {
-      fichier: "assets/img/schema-tp2-infrastructure.jpg",
-      alt: "Schéma de l'infrastructure : une passerelle 192.168.60.1 reliée à Internet et à un commutateur virtuel VMware (segment LAN TP2, réseau 192.168.60.0/24, domaine ville-abymes.fr) qui relie poste0 sous Windows 11, srvad sous Windows Server 2025, srvnas sous TrueNAS CORE avec ses pools RAID1 et RAID5, et srvweb sous Debian avec Apache. srvad et srvweb sauvegardent vers srvnas par SSH et rsync ; srvnagios figure hors périmètre.",
+      fichier: "assets/img/schema-tp2-infrastructure.png",
+      alt: "Schéma de l'infrastructure : Internet est relié à une passerelle par défaut 192.168.60.1, elle-même reliée à un commutateur virtuel VMware (segment LAN TP2, réseau 192.168.60.0/24, domaine DNS ville-abymes.fr). Ce commutateur relie poste0 sous Windows 11 (adresse en DHCP), srvad sous Windows Server 2025 (192.168.60.2, AD DS, DNS, DHCP, GPO, Cygwin avec ssh, rsync et cron), srvnas sous TrueNAS CORE 13.0-U5.3 (192.168.60.3, pools RAID 1 et RAID 5, SMB v3 et SSH) et srvweb sous Debian avec Apache 2.4.69 (192.168.60.4). srvad et srvweb sauvegardent vers srvnas par SSH et rsync sur TCP 22 ; poste0 accède à srvnas en SMB (TCP 445) et par l'interface web (TCP 80/443). srvnagios (192.168.60.5) figure en pointillés : prévu au Document 2, hors périmètre du TP.",
       legende: "Schéma du rapport (figure 1). Les écarts avec l'énoncé (noms de disques, systèmes, mémoire) sont détaillés dans la documentation, section 3.2."
     },
 
@@ -796,6 +797,63 @@ const PROJETS = [
       pages: 42,
       poids: "1,7 Mo",
       resume: "Rapport de réalisation et guide pas à pas : captures commentées, tableau des services et seuils, test d'alerte, difficultés rencontrées, exploitation et maintenance, aide-mémoire des commandes et glossaire."
+    }
+  },
+
+  /* ======================================================================
+     TP n°8 Bis — Supervision d'un serveur web avec Nagios et NRPE (Bloc 2).
+     Contenu tire de la documentation (version 1.0 du 10/12/2026), section
+     par section : rien n'est ajoute qui n'y figure pas.
+     ====================================================================== */
+  {
+    id: "nagios-nrpe-srvweb",
+    titre: "Supervision d'un serveur web Apache 2 avec Nagios et NRPE",
+    sousTitre: "TP n°8 Bis — Bloc 2, Administration des systèmes",
+    periode: "Décembre 2026",
+    tags: ["Nagios Core 4.5.11", "NRPE 4.1.0", "check_nrpe", "Plugins Nagios 2.4.12", "Debian 13", "Apache 2", "VMware"],
+
+    contexte: "Suite du TP n°8 pour la mairie des Abymes : le serveur de supervision SRVNAGIOS (Nagios Core) doit maintenant surveiller un serveur Linux, SRVWEB, qui héberge le site web de la ville sous Apache 2. La réalisation s'est faite sur une maquette de deux machines virtuelles Debian 13 sur le réseau 192.168.60.0/24 (SRVWEB en 192.168.60.4, SRVNAGIOS en 192.168.60.5), consultée depuis un poste Windows 11.",
+
+    probleme: "Contrairement à Windows Server, qui se supervise avec NSClient++, un serveur Linux demande un autre agent. Il faut un moyen d'exécuter à distance des contrôles sur SRVWEB (utilisateurs connectés, disque, charge CPU, mémoire, processus Apache2, service HTTP) et de régler leurs seuils depuis Nagios, sans retoucher la configuration du serveur à chaque changement.",
+
+    solution: "Sur SRVWEB (192.168.60.4), je compile et installe depuis les sources l'agent NRPE 4.1.0, avec l'option --enable-command-args, et les plugins Nagios 2.4.12, puis je limite l'agent à 127.0.0.1 et à l'adresse de SRVNAGIOS (allowed_hosts). Sur SRVNAGIOS (192.168.60.5), j'installe NRPE pour disposer de check_nrpe et je vérifie la liaison TCP 5666. Je déclare ensuite la commande check_nrpe, l'hôte srvweb et le groupe d'hôtes. Les plugins de base ne fournissent ni check_mem ni la charge CPU en pourcentage : j'écris deux petits scripts, check_cpu.sh et check_mem.sh, et j'utilise check_uptime, check_procs et check_http pour le reste. Les seuils sont passés en arguments depuis srvweb.cfg.",
+
+    outils: ["Nagios Core 4.5.11", "NRPE 4.1.0", "check_nrpe", "Plugins Nagios 2.4.12", "Scripts shell check_cpu.sh et check_mem.sh", "Debian 13 Trixie", "Apache 2", "systemd", "VMware Workstation Pro"],
+
+    resultats: [
+      "L'hôte srvweb est UP (ping sans perte) et ses 7 services sont OK : utilisateurs connectés, disque, uptime, charge CPU, mémoire, processus Apache2 et service HTTP sur le port 80 ; Nagios affiche 19 services au total.",
+      "Liaison NRPE prouvée de bout en bout : check_nrpe renvoie « NRPE v4.1.0 » en local sur chaque serveur puis de SRVNAGIOS vers SRVWEB.",
+      "Configuration validée avant chaque redémarrage : nagios -v affiche 0 warning et 0 error (19 services vérifiés).",
+      "Quatre difficultés diagnostiquées et corrigées : disque en UNKNOWN car commande non définie, disque /dev/hda1 introuvable (le disque de SRVWEB est sda), commande renommée par erreur en check_sda1 par un sed trop large, et paramètre -a envoyé vide, corrigé en passant les seuils en arguments (check_hda1!20%!10%).",
+      "Limites relevées dans le rapport : les notifications par courriel ne sont pas configurées, l'hôte srvad défini dans Nagios est hors périmètre et reste en erreur, et seul le port 80 est supervisé (le port 8080 de l'énoncé n'est pas en écoute)."
+    ],
+
+    appris: "NRPE doit être compilé avec --enable-command-args et dont_blame_nrpe doit valoir 1 pour que Nagios puisse transmettre des seuils ; la contrepartie est de garder allowed_hosts limité aux machines de confiance. J'ai aussi retenu qu'avec la commande check_nrpe de l'énoncé, chaque contrôle doit recevoir au moins un argument, sinon le paramètre -a vide fait passer le service en UNKNOWN. Enfin, tester chaque contrôle à la main avec check_nrpe, puis lancer nagios -v avant tout redémarrage, évite de chercher la panne dans l'interface. Les pistes suivantes sont les notifications par courriel, la supervision de SRVAD et de nouveaux contrôles (swap, charge moyenne, services réseau).",
+
+    referentiel: [
+      "Installer et configurer une solution de disponibilité d'un serveur",
+      "Administrer un système",
+      "Contrôler et améliorer les performances d'un système",
+      "Mettre à disposition un service informatique (supervision)",
+      "Valider et documenter une solution"
+    ],
+
+    illustration: {
+      fichier: "assets/img/schema-tp8bis-infrastructure.png",
+      alt: "Schéma réseau du TP n°8 Bis : deux réseaux, le réseau NAT VMware 192.168.189.0/24 relié à Internet pour les téléchargements, et le segment LAN VMware 192.168.60.0/24, réseau de supervision. SRVNAGIOS (Nagios Core 4.5.11 et NRPE 4.1.0, Debian 13) a les adresses 192.168.189.128 sur ens33 et 192.168.60.5 sur ens37. SRVWEB (Apache 2 et agent NRPE 4.1.0, Debian 13) a les adresses 192.168.189.129 sur ens33 et 192.168.60.4 sur ens37. Trois flux partent de SRVNAGIOS vers SRVWEB : NRPE sur TCP 5666 (flèche rouge), ping ICMP pour l'état UP (flèche bleue) et HTTP sur TCP 80 pour le service HTTP (flèche grise). Le client Windows 11 (192.168.60.50, navigateur Edge) ouvre l'interface web de SRVNAGIOS en HTTP 80. SRVAD (192.168.60.2) est figuré en pointillés : hors TP, non joignable. Un encadré liste les sept services supervisés de SRVWEB et leurs seuils : utilisateurs (warning à 2, critical à 3), disque (20 % et 10 % d'espace libre), uptime (5 et 1 minutes), charge CPU et mémoire (80 et 90 %), processus Apache2 (critical si aucun) et service HTTP sans seuil.",
+      legende: "Schéma d'après le rapport (plan d'adressage, matrice de flux et services supervisés, sections 3.2 à 3.4 et 4.5). Le périmètre se limite à SRVWEB : SRVAD figure en pointillés car il est hors du TP."
+    },
+
+    enonce: {
+      fichier: "assets/docs/enonce-tp8bis-bloc2.pdf",
+      poids: "1,1 Mo"
+    },
+
+    document: {
+      fichier: "assets/docs/documentation-technique-tp8bis-nagios-nrpe.pdf",
+      pages: 74,
+      poids: "3,8 Mo",
+      resume: "Rapport de réalisation et guide pas à pas : 54 figures commentées, tableaux des flux et des services supervisés, tests et validation, difficultés rencontrées, exploitation et maintenance, aide-mémoire des commandes, glossaire et annexes (srvweb.cfg, commands.cfg, nrpe.cfg, scripts check_cpu.sh et check_mem.sh)."
     }
   }
 
