@@ -1035,7 +1035,7 @@ const CERTIFICATIONS = [
         organisme: "n8n Academy",
         date: "8 décembre 2026",
         badge: "",
-        apercu: "",
+        apercu: "assets/certifs/apercu-n8n-quickstart.jpg",
         fichier: "",
         poids: "",
         verif: "https://learn.n8n.io/certificates/22ad6c648b7e42e081e32443b495539d",
