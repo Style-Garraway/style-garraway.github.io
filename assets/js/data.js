@@ -1027,6 +1027,20 @@ const CERTIFICATIONS = [
     categorie: "Intelligence artificielle : badges et certificats",
     intro: "Des parcours suivis en autonomie, hors référentiel du BTS. Les quatre titres OpenAI Academy se vérifient en ligne : chaque évaluation a été réussie avec au moins 80 %, et chaque titre est valable six mois.",
     items: [
+      /* N8N — certificat vu sur ton profil LinkedIn (Licences et
+         certifications). Pas de badge officiel ni de PDF : l'adresse de
+         vérification chez n8n fait foi. */
+      {
+        nom: "n8n Quickstart (QS101)",
+        organisme: "n8n Academy",
+        date: "8 décembre 2026",
+        badge: "",
+        apercu: "",
+        fichier: "",
+        poids: "",
+        verif: "https://learn.n8n.io/certificates/22ad6c648b7e42e081e32443b495539d",
+        couvre: "Automatiser des tâches avec des flux de travail (API, filtres, calculs en JavaScript, notifications Discord), fusionner et transformer des données, gérer les erreurs avec des alertes, construire un premier agent IA qui utilise des outils."
+      },
       /* ANTHROPIC — trois titres vus sur ton profil LinkedIn (rubrique
          Licences et certifications), chacun avec son lien de verification.
          Visuels maison (officiel:false) : l'organisme ne fournit pas d'image. */
