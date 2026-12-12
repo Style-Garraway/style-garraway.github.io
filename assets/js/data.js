@@ -349,7 +349,7 @@ const COMPETENCES = [
       { nom: "PowerShell",         etat: "repere", ou: "TP n°2 — lecture des variables d'environnement" },
       { nom: "C# — bases du langage", ou: "Modules Microsoft Learn — premières lignes de code (22 mars) et variables (24 mars 2026)" },
       { nom: "Claude Code en ligne de commande", ou: "Badge Claude Code 101, Anthropic" },
-      { nom: "TODO: si tu automatises quelque chose cette année, ajoute-le ici — c'est ce qui manque le plus à ton profil", etat: "repere", ou: "TODO: à compléter" }
+      { nom: "Automatisation de flux de travail — n8n (API, filtres, JavaScript, alertes d'erreur)", ou: "Certification n8n Quickstart (QS101) — notifications Discord, premier agent IA utilisant des outils, 8 décembre 2026" }
     ]
   },
 
