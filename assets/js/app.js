@@ -145,6 +145,14 @@
      2. EN-TÊTE ET PIED DE PAGE — communs à toutes les pages
      ====================================================================== */
 
+  /* Un lien vers un repère de LA PAGE EN COURS (#contenu).
+     La page 404 a une balise <base href="/"> : sans précaution, « #contenu »
+     y renverrait vers l'accueil (/#contenu) au lieu de rester sur place.
+     Sur les autres pages, cela donne simplement « #contenu ». */
+  function ancreDeCettePage(id) {
+    return (document.querySelector("base[href]") ? location.pathname + location.search : "") + "#" + id;
+  }
+
   function construireEntete() {
     var courante = pageCourante();
 
@@ -200,7 +208,6 @@
     var theme = creer("button", "theme");
     theme.type = "button";
     theme.id = "theme";
-    theme.setAttribute("aria-pressed", "false");
     var icone = creer("span", "theme__icone");
     icone.setAttribute("aria-hidden", "true");
     theme.appendChild(icone);
@@ -213,7 +220,7 @@
     /* Le lien d'évitement doit être le tout premier élément de la page :
        c'est lui qu'on atteint à la première tabulation. */
     var evitement = creer("a", "evitement", "Aller au contenu principal");
-    evitement.href = "#contenu";
+    evitement.href = ancreDeCettePage("contenu");
 
     document.body.insertBefore(entete, document.body.firstChild);
     document.body.insertBefore(evitement, document.body.firstChild);
@@ -328,7 +335,7 @@
       "Site fait à la main en HTML, CSS et JavaScript. Aucune bibliothèque, " +
       "aucun traceur, aucune requête vers un autre domaine."));
     var haut = creer("a", "pied__haut", "Haut de page ↑");
-    haut.href = "#contenu";
+    haut.href = ancreDeCettePage("contenu");
     haut.setAttribute("aria-label", "Haut de page");   /* sans la flèche */
     bas.appendChild(haut);
     interieur.appendChild(bas);
@@ -588,11 +595,18 @@
   }
 
   /* Un court extrait pour la carte : la première phrase du problème. */
+  /* Si la première phrase est trop longue, on coupe à la DERNIÈRE ESPACE
+     avant la limite, jamais au milieu d'un mot (« toujours dispon… »), et on
+     retire la ponctuation qui pendrait avant les points de suspension. */
   function extrait(texte, longueurMax) {
+    if (typeof texte !== "string") { return ""; }
     if (estTodo(texte)) { return texte; }
     var point = texte.indexOf(". ");
     var court = (point > 40 && point < longueurMax) ? texte.slice(0, point + 1) : texte;
-    if (court.length > longueurMax) { court = court.slice(0, longueurMax).trim() + "…"; }
+    if (court.length > longueurMax) {
+      var coupe = court.lastIndexOf(" ", longueurMax);
+      court = court.slice(0, coupe > 0 ? coupe : longueurMax).replace(/[\s,;:.(«—–-]+$/, "") + "…";
+    }
     return court;
   }
 
@@ -1328,10 +1342,77 @@
 
     var etat = el("formulaire-etat");
 
+    /* LES ERREURS SONT AFFICHÉES PAR LA PAGE, PAS PAR LE NAVIGATEUR.
+       Avant, seule la bulle du navigateur signalait le premier champ vide,
+       quelques secondes, et rien ne restait écrit. Maintenant chaque champ
+       fautif est entouré de rouge, un message dit quoi corriger juste dessous
+       (relié au champ par aria-describedby : le lecteur d'écran le lit), et
+       le focus va sur le premier. noValidate coupe la bulle ; les attributs
+       required et type="email" restent : checkValidity() s'appuie dessus. */
+    form.noValidate = true;
+    var MESSAGES = {
+      nom: "Indiquez votre nom.",
+      email: "Indiquez votre adresse e-mail.",
+      message: "Écrivez votre message."
+    };
+
+    function retirerErreur(champ) {
+      champ.removeAttribute("aria-invalid");
+      var ancien = el("erreur-" + champ.name);
+      if (ancien) { ancien.remove(); }
+      var aide = (champ.getAttribute("aria-describedby") || "")
+        .split(" ").filter(function (id) { return id && id !== "erreur-" + champ.name; });
+      if (aide.length) { champ.setAttribute("aria-describedby", aide.join(" ")); }
+      else { champ.removeAttribute("aria-describedby"); }
+    }
+
+    function signalerErreur(champ) {
+      retirerErreur(champ);
+      var texte = MESSAGES[champ.name] || "Ce champ est à corriger.";
+      if (champ.validity && champ.validity.typeMismatch) {
+        texte = "Adresse incomplète : il manque le @ ou le domaine.";
+      }
+      var msg = creer("span", "champ__erreur", texte);
+      msg.id = "erreur-" + champ.name;
+      champ.parentNode.appendChild(msg);
+      champ.setAttribute("aria-invalid", "true");
+      var aide = champ.getAttribute("aria-describedby");
+      champ.setAttribute("aria-describedby", (aide ? aide + " " : "") + msg.id);
+    }
+
+    /* Dès qu'un champ fautif redevient correct, son erreur disparaît. */
+    ["nom", "email", "message"].forEach(function (nom) {
+      var champ = form.elements[nom];
+      if (!champ) { return; }
+      champ.addEventListener("input", function () {
+        if (champ.getAttribute("aria-invalid") === "true" && champ.checkValidity()) {
+          retirerErreur(champ);
+        }
+      });
+    });
+
     form.addEventListener("submit", function (evt) {
-      /* Le navigateur a déjà vérifié les champs obligatoires : cet événement
-         ne se déclenche que si le formulaire est valide. */
       evt.preventDefault();
+
+      /* Un champ rempli d'espaces seulement compte comme vide. */
+      var fautifs = [];
+      ["nom", "email", "message"].forEach(function (nom) {
+        var champ = form.elements[nom];
+        if (!champ) { return; }
+        if (champ.value.trim() === "") { champ.value = ""; }
+        if (champ.checkValidity()) { retirerErreur(champ); }
+        else { signalerErreur(champ); fautifs.push(champ); }
+      });
+      if (fautifs.length) {
+        fautifs[0].focus();
+        if (etat) {
+          etat.className = "formulaire__etat formulaire__etat--erreur";
+          etat.textContent = fautifs.length > 1
+            ? fautifs.length + " champs sont à corriger."
+            : "Un champ est à corriger.";
+        }
+        return;
+      }
 
       var nom      = form.elements.nom.value.trim();
       var courriel = form.elements.email.value.trim();
@@ -1799,6 +1880,14 @@
     var parcouru = window.pageYOffset + (window.innerHeight * 0.6) - hautDePage;
     var pourcent = (parcouru / hauteur) * 100;
 
+    /* EN BAS DE PAGE, LE FIL EST ENTIÈREMENT ALLUMÉ. Mesuré à 60 % de
+       l'écran, le signal n'atteignait jamais le bas sur une page courte ou un
+       grand écran (Veille : allumé aux deux tiers, page tout en bas). Sur le
+       dernier « écran » de défilement, il rattrape donc le reste en douceur. */
+    var reste = document.documentElement.scrollHeight - window.innerHeight - window.pageYOffset;
+    var zone = window.innerHeight * 0.4;
+    if (reste < zone) { pourcent += (100 - pourcent) * (1 - Math.max(reste, 0) / zone); }
+
     if (pourcent < 0) { pourcent = 0; }
     if (pourcent > 100) { pourcent = 100; }
 
@@ -1833,10 +1922,22 @@
     var menu = el("menu-principal");
     if (!burger || !menu) { return; }
 
+    var texte = burger.querySelector(".burger__texte");
+
     function ouvrir(oui) {
       menu.classList.toggle("est-ouvert", oui);
       burger.setAttribute("aria-expanded", oui ? "true" : "false");
+      /* Le libellé dit ce que fera le prochain appui, à côté de la croix. */
+      if (texte) { texte.textContent = oui ? "Fermer" : "Menu"; }
     }
+
+    /* Au clavier, quand le focus quitte le menu (Tab après le dernier lien),
+       le menu se referme : sinon il resterait ouvert par-dessus le contenu
+       que l'on est en train de parcourir. */
+    menu.addEventListener("focusout", function (evt) {
+      var vers = evt.relatedTarget;
+      if (vers && !menu.contains(vers) && vers !== burger) { ouvrir(false); }
+    });
 
     burger.addEventListener("click", function () {
       ouvrir(burger.getAttribute("aria-expanded") !== "true");
@@ -1887,10 +1988,12 @@
     return document.documentElement.getAttribute("data-theme") || themeSysteme();
   }
 
+  /* Le libellé du bouton dit l'ACTION (« Mode jour » quand on est de nuit).
+     Pas d'aria-pressed : avec lui, un lecteur d'écran annonçait
+     « Mode jour, activé » alors que c'est le mode nuit qui l'est. */
   function etiqueterBouton(estNuit) {
     var bouton = el("theme");
     if (!bouton) { return; }
-    bouton.setAttribute("aria-pressed", estNuit ? "true" : "false");
     var texte = bouton.querySelector(".theme__texte");
     if (texte) { texte.textContent = estNuit ? "Mode jour" : "Mode nuit"; }
   }
@@ -1909,6 +2012,18 @@
     } else {
       /* Aucun choix mémorisé : on n'écrit rien, le CSS suit le système. */
       etiqueterBouton(themeSysteme() === "nuit");
+    }
+
+    /* Si le système change de thème pendant la visite (passage automatique
+       en mode sombre le soir) et qu'aucun choix n'a été fait ici, le libellé
+       du bouton suit, comme les couleurs. */
+    if (window.matchMedia) {
+      var sombre = window.matchMedia("(prefers-color-scheme: dark)");
+      var suivre = function () {
+        if (!document.documentElement.hasAttribute("data-theme")) { etiqueterBouton(sombre.matches); }
+      };
+      if (sombre.addEventListener) { sombre.addEventListener("change", suivre); }
+      else if (sombre.addListener) { sombre.addListener(suivre); }
     }
 
     var bouton = el("theme");
