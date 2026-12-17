@@ -454,7 +454,10 @@ body {
   width: 34px; height: 34px;
   border-radius: 9px;
   background: linear-gradient(135deg, var(--fil-1), var(--fil-2) 60%, var(--fil-3));
-  color: #FFFFFF;
+  /* La couleur du FOND de page, et non du blanc : en mode nuit le dégradé
+     s'éclaircit, et des initiales blanches y tombaient à 1,9:1 (illisibles).
+     Avec --brume, elles restent au-dessus de 4,5:1 dans les deux thèmes. */
+  color: var(--brume);
   font-size: 0.8rem;
   letter-spacing: 0.02em;
 }
@@ -474,6 +477,10 @@ body {
   font-size: var(--t-petit);
   /* 44 px : la taille minimale confortable pour un pouce. */
   min-height: 44px;
+  /* Le libellé passe de « Menu » à « Fermer » : une largeur fixe évite que
+     le bouton change de taille sous le doigt. */
+  min-width: 6.2rem;
+  justify-content: center;
 }
 
 .burger__barres {
@@ -510,8 +517,23 @@ body {
   background: var(--brume);
   border-bottom: 1px solid var(--trait);
   box-shadow: var(--ombre);
+  /* Téléphone tenu en paysage : le menu ouvert (450 px) dépasse l'écran
+     (375 px). Attaché à l'en-tête collant, il ne défilait pas avec la page :
+     « Contact » et le bouton de thème étaient inatteignables. Le menu défile
+     donc lui-même s'il est plus haut que l'écran. (dvh : la hauteur réelle
+     visible, barre d'adresse comprise ; vh pour les navigateurs anciens.) */
+  max-height: calc(100vh - 4.5rem);
+  max-height: calc(100dvh - 4.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .nav.est-ouvert { display: block; }
+
+/* Écran bas (paysage) : les entrées passent sur deux colonnes, le menu
+   tient alors presque toujours sans défiler. */
+@media (max-width: 899.98px) and (max-height: 480px) {
+  .nav__liste { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--esp-l); }
+}
 
 .nav__liste { display: flex; flex-direction: column; }
 
@@ -533,6 +555,8 @@ body {
   margin-top: var(--esp-m);
   display: inline-flex;
   align-items: center;
+  /* 44 px de haut : la taille minimale d'une cible pour le doigt. */
+  min-height: 44px;
   gap: var(--esp-xs);
   padding: var(--esp-xs) var(--esp-s);
   background: var(--voile);
@@ -572,14 +596,20 @@ body {
 .fil__signal {
   display: block;
   width: 100%;
-  height: var(--progression, 0%);
+  /* Le signal fait TOUJOURS la hauteur totale du fil, et son dégradé aussi :
+     lagon en haut de la page, indigo au milieu, or en bas. Le défilement ne
+     change pas sa taille, il en dévoile une part plus ou moins grande
+     (clip-path : on cache tout ce qui est sous la progression). Ainsi la
+     couleur visible dit où l'on se trouve dans la page.
+     Avant, le dégradé se répétait toutes les hauteurs d'écran (100vh) : une
+     coupure nette, de l'or au lagon, apparaissait à chaque écran. */
+  height: 100%;
   border-radius: 2px;
-  /* Le dégradé fait toujours la hauteur totale du fil : plus on descend,
-     plus on révèle de couleurs. C'est ça, le signal qui parcourt l'infra. */
   background-image: var(--degrade-fil-v);
-  background-size: 100% 100vh;
-  background-repeat: repeat-y;
-  transition: height .12s linear;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  clip-path: inset(0 0 calc(100% - var(--progression, 0%)) 0);
+  transition: clip-path .12s linear;
 }
 
 /* Le noeud : un losange centré sur le fil, à hauteur de chaque titre. */
@@ -682,6 +712,13 @@ body {
   font-size: var(--t-hero);
   margin-bottom: var(--esp-xs);
 }
+
+/* La page 404 reprend l'accueil, en plus court. Ces deux réglages étaient
+   écrits en ligne dans 404.html. align-content: start : sur un grand écran,
+   la hauteur minimale ne doit pas étirer les rangées (les lignes s'écartaient
+   jusqu'à 67 px les unes des autres à 1920 x 1080). */
+.hero--erreur { min-height: 60vh; align-content: start; }
+.hero--erreur .hero__nom { font-size: clamp(2rem, 7vw, 3.25rem); }
 
 .hero__poste {
   margin-bottom: var(--esp-m);
@@ -1994,12 +2031,20 @@ body {
 
 /* Le lien vers la preuve. Il descend toujours en bas de la carte, pour que
    toutes les cartes d'une même ligne l'alignent au même endroit. */
+/* 44 px de haut (au lieu de 35) pour le doigt, et seulement la largeur de
+   son texte : avant, la zone cliquable s'étirait sur toute la carte alors
+   que seul le texte était souligné. */
 .certif__preuve {
   margin-top: auto;
-  padding-top: var(--esp-s);
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: var(--t-petit);
   font-weight: 700;
 }
+/* Deux preuves à la suite (certificat, puis vérification) : collées. */
+.certif__preuve + .certif__preuve { margin-top: 0; }
 /* Espace insécable : la flèche ne part jamais seule à la ligne suivante. */
 .certif__preuve::after { content: "\00a0↗"; }
 
@@ -2338,16 +2383,27 @@ a.direct__valeur:focus-visible {
   outline-offset: 1px;
 }
 
-/* Le rouge n'apparaît qu'APRÈS une tentative d'envoi : signaler une erreur
-   sur un champ que le visiteur n'a pas encore rempli serait agressif. */
-.formulaire:invalid .champ input:invalid,
-.formulaire:invalid .champ textarea:invalid { border-color: var(--trait-fort); }
-
-.formulaire .champ input:user-invalid,
-.formulaire .champ textarea:user-invalid {
+/* LES ERREURS. Elles n'apparaissent qu'APRÈS une tentative d'envoi : app.js
+   pose alors aria-invalid="true" sur chaque champ à corriger et ajoute un
+   message dessous (.champ__erreur). Signaler une erreur sur un champ que le
+   visiteur n'a pas encore rempli serait agressif.
+   Le contour s'épaissit par une ombre intérieure et non par border-width :
+   le champ garde sa taille, le formulaire ne saute pas. */
+.champ input[aria-invalid="true"],
+.champ textarea[aria-invalid="true"] {
   border-color: var(--alerte);
-  border-width: 2px;
+  box-shadow: inset 0 0 0 1px var(--alerte);
 }
+
+/* Le message, dans le vocabulaire de la console : [ERREUR], comme [OK] et
+   [ATTENTION] après l'envoi. Le mot est écrit, la couleur n'est qu'un renfort. */
+.champ__erreur {
+  font-family: var(--police-donnees);
+  font-size: var(--t-mini);
+  font-weight: 700;
+  color: var(--alerte);
+}
+.champ__erreur::before { content: "[ERREUR] "; }
 
 /* Le bouton d'envoi. Son libellé (« Ouvrir mon message dans Gmail ») est
    long, et la règle générale .bouton interdit le retour à la ligne : sur un
@@ -2358,6 +2414,18 @@ a.direct__valeur:focus-visible {
    navigateur qui ne le connaît pas garde le simple retour à la ligne. */
 @media (max-width: 359.98px) {
   .formulaire > .bouton { white-space: normal; text-wrap: balance; }
+}
+/* Garde-fou à toutes les largeurs : le bouton ne dépasse jamais la carte. */
+.formulaire > .bouton { max-width: 100%; text-align: center; }
+
+/* Le bilan des erreurs, sous le bouton, dans les mêmes couleurs. */
+.formulaire__etat--erreur {
+  padding: var(--esp-s) var(--esp-m);
+  background: var(--alerte-fond);
+  border-left: 3px solid var(--alerte);
+  border-radius: 0 var(--rayon-petit) var(--rayon-petit) 0;
+  color: var(--alerte);
+  font-weight: 700;
 }
 
 /* Le message affiché après le clic. Il est annoncé par les lecteurs d'écran
@@ -2638,17 +2706,29 @@ a.copier:hover { color: var(--encre); }
     background: none;
     border: none;
     box-shadow: none;
+    max-height: none;
+    overflow: visible;
   }
 
-  .nav__liste { flex-direction: row; gap: var(--esp-m); }
+  .nav__liste { display: flex; flex-direction: row; gap: var(--esp-m); }
 
+  /* 44 px de haut (au lieu de 35) : cette barre sert aussi sur tablette en
+     paysage, où l'on vise au doigt. L'en-tête ne grandit pas : la marque
+     fait déjà 44 px. */
   .nav__liste a {
     position: relative;
-    padding: var(--esp-xs) 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
     border-bottom: none;
     font-size: var(--t-petit);
   }
   .nav__liste a:hover { color: var(--accent); }
+  /* Dans la barre, l'entrée active n'est pas en gras : la couleur et le trait
+     suffisent, et le gras élargissait le mot, ce qui décalait tout le menu
+     de 3 à 4 px d'une page à l'autre. (Dans le menu burger, le gras reste.) */
+  .nav__liste a[aria-current] { font-weight: 400; }
 
   /* Le trait au dégradé du Fil existe sous TOUTES les entrées. Au repos il
      est replié (scaleX(0) : une largeur nulle, donc invisible) ; il se déplie
@@ -2658,7 +2738,7 @@ a.copier:hover { color: var(--encre); }
   .nav__liste a::after {
     content: "";
     position: absolute;
-    left: 0; right: 0; bottom: -2px;
+    left: 0; right: 0; bottom: 2px;
     height: 2px;
     border-radius: 2px;
     background: var(--degrade-fil);
