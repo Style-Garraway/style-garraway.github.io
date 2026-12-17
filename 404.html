@@ -2,6 +2,15 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <!-- GitHub affiche cette page pour TOUTE adresse inconnue, y compris dans
+       un sous-dossier (un lien cassé vers assets/docs/... par exemple). Sans
+       cette ligne, les chemins relatifs (assets/css/style.css) étaient
+       cherchés dans ce sous-dossier : page sans style, sans menu, et des
+       boutons menant à une nouvelle 404. <base href="/"> fait partir tous les
+       chemins de la racine du site.
+       Si le site est un jour publié dans un sous-dossier (par exemple
+       /portfolio/), écrire ce sous-dossier ici : <base href="/portfolio/">. -->
+  <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <!-- Fond de secours : il est peint avant le chargement de style.css, pour
@@ -68,11 +77,11 @@
     <div class="fil" aria-hidden="true"><span class="fil__signal"></span></div>
 
     <main id="contenu">
-      <section class="hero" id="erreur" style="min-height:60vh">
+      <section class="hero hero--erreur" id="erreur">
 
         <p class="hero__statut">Erreur 404</p>
 
-        <h1 class="hero__nom" style="font-size:clamp(2rem,7vw,3.25rem)">Le lien est rompu</h1>
+        <h1 class="hero__nom">Le lien est rompu</h1>
 
         <p class="hero__poste">Cette page n'existe pas</p>
 
