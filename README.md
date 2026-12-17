@@ -146,6 +146,33 @@ l'`id`** que tu as écrit dans `data.js`.
 (*Les Jardins de Saint-Éloi*, ton TP avec le switch Cisco). Enlève les `//`
 devant chaque ligne, crée `projet-saint-eloi.html`, et il est en ligne.
 
+### Facultatif — Le schéma du projet et sa vignette
+
+Un projet peut montrer son schéma d'infrastructure : sur sa page (un clic
+l'ouvre en grand), et en vignette sur sa carte dans la liste des projets.
+Dépose les images dans `assets/img/`, puis ajoute ce bloc au projet, dans
+`data.js` :
+
+```javascript
+    illustration: {
+      fichier: "assets/img/schema-mon-projet.png",      // le schéma complet
+      vignette: "assets/img/vignette-mon-projet.jpg",   // sa version réduite
+      largeur: 1600, hauteur: 1000,                     // taille du schéma complet, en pixels
+      alt: "Ce que montre le schéma, pour une personne qui ne le voit pas.",
+      legende: "La phrase écrite sous le schéma."
+    },
+```
+
+- **`fichier`** et **`alt`** suffisent : les trois autres lignes sont facultatives.
+- **`vignette`** : une copie réduite du schéma, sur fond blanc, de 720 × 450
+  pixels (format 16:10), en JPEG. Sans elle, la carte affiche le schéma complet :
+  à l'œil c'est pareil, mais la page Projets est plus lourde à charger.
+- **`largeur`** et **`hauteur`** : clic droit sur l'image → *Propriétés* →
+  *Détails*. Le navigateur réserve alors la place de l'image avant de l'avoir
+  chargée, et le texte ne saute pas. Si tu les oublies, tout fonctionne quand même.
+
+Un projet sans bloc `illustration` s'affiche normalement, simplement sans image.
+
 ### Les erreurs qui cassent la page
 
 Si une page devient blanche après ta modification, c'est presque toujours :

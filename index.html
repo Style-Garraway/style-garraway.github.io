@@ -161,8 +161,12 @@
         <div class="terminal" id="terminal" role="group" aria-label="Extraits de commandes de mes TP"></div>
 
         <!-- Les trois derniers projets, tires de la liste PROJETS de data.js
-             (data-max="3" : le plus recent en premier). -->
-        <h2 class="accueil-titre" id="titre-projets">Derniers projets</h2>
+             (data-max="3" : le plus recent en premier). Le lien de droite mene
+             a la liste complete ; app.js y ajoute le nombre de projets. -->
+        <div class="accueil-entete">
+          <h2 class="accueil-titre" id="titre-projets">Derniers projets</h2>
+          <a class="accueil-titre__lien" id="lien-projets" href="projets.html">Tous les projets <span aria-hidden="true">→</span></a>
+        </div>
         <ul class="projets" id="projets-liste" data-max="3" aria-labelledby="titre-projets"></ul>
 
         <!-- Les vignettes vers les autres pages du site. -->
