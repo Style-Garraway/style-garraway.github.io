@@ -62,9 +62,30 @@
   --fil-2: #3B3A8C;      /* indigo */
   --fil-3: #8A6210;      /* or */
 
+  /* Le dégradé des liserés, écrit une seule fois : l'indigo y arrive à 55 %.
+     À l'horizontale : le liseré du haut des compteurs, des sujets de veille,
+     de la carte des coordonnées et du bloc « Documents », le trait du menu,
+     le filet du pied de page. À la verticale : Le Fil lui-même, le petit
+     trait des chiffres de l'accueil, le liseré gauche du formulaire et de la
+     liste de projets vide. Les deux reprennent --fil-1, --fil-2 et --fil-3 :
+     ils suivent donc le mode nuit sans rien avoir à réécrire en section 02.
+
+     ATTENTION : tous les dégradés du site ne passent pas par ces deux lignes.
+     Le liseré des vignettes de l'accueil (.vignette::before) et les soulignés
+     de titre (.domaine__titre, .etape__label, .groupe__titre) gardent le leur,
+     sans l'arrêt à 55 % ; la pastille des initiales, l'anneau du portrait et
+     le nom du poste aussi, en biais. Ne les branche pas sur ces variables :
+     leur aspect changerait. Pour changer les COULEURS du Fil, modifie
+     --fil-1, --fil-2 et --fil-3 (juste au-dessus pour le jour, en section 02
+     pour la nuit) : là, tous les dégradés suivent. */
+  --degrade-fil:   linear-gradient(90deg, var(--fil-1), var(--fil-2) 55%, var(--fil-3));
+  --degrade-fil-v: linear-gradient(to bottom, var(--fil-1), var(--fil-2) 55%, var(--fil-3));
+
   /* --- Couleurs d'usage --------------------------------------------------- */
   --accent:       var(--fil-1);   /* liens, focus, boutons */
   --accent-fort:  #085150;        /* survol des liens */
+  /* L'accent en voile léger : le fond d'un bouton « vide » survolé. */
+  --accent-doux:  color-mix(in srgb, var(--accent) 12%, transparent);
   --alerte:       #A4470B;        /* rappels TODO */
   --alerte-fond:  #FCF0E4;
 
@@ -97,6 +118,7 @@
   --largeur-max: 1180px;
   --rayon:       12px;
   --rayon-petit: 7px;
+  --rayon-grand: 16px;   /* la fenêtre du schéma agrandi */
 
   /* --- Position du Fil et décalage du contenu (mobile) -------------------- */
   --fil-x:    12px;   /* distance entre le bord gauche et Le Fil */
@@ -105,6 +127,20 @@
   /* --- Ombres -------------------------------------------------------------- */
   --ombre:      0 1px 2px rgba(13, 37, 49, .06), 0 4px 16px rgba(13, 37, 49, .06);
   --ombre-haut: 0 2px 6px rgba(13, 37, 49, .10), 0 12px 32px rgba(13, 37, 49, .12);
+  /* La surface commune à toutes les cartes au repos : un reflet d'un pixel en
+     haut, une ombre courte en bas. La carte paraît « posée » sur la page. */
+  --ombre-carte: inset 0 1px 0 rgba(255, 255, 255, .9),
+                 0 1px 2px rgba(13, 37, 49, .05),
+                 0 3px 12px rgba(13, 37, 49, .04);
+
+  /* --- Vignettes des cartes projet ----------------------------------------- */
+  /* De jour, la vignette (un schéma sur fond blanc) s'affiche telle quelle.
+     De nuit, la section 02 l'atténue pour qu'elle n'éblouisse pas. */
+  --filtre-visuel: none;
+
+  /* --- Mouvement ------------------------------------------------------------ */
+  /* La courbe des survols : un départ franc, une arrivée en douceur. */
+  --courbe: cubic-bezier(.2, .7, .3, 1);
 
   color-scheme: light;
 }
@@ -146,6 +182,9 @@
 
     --ombre:      0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .3);
     --ombre-haut: 0 2px 6px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .45);
+    --ombre-carte: inset 0 1px 0 rgba(255, 255, 255, .05), 0 1px 2px rgba(0, 0, 0, .3);
+
+    --filtre-visuel: brightness(.9);
 
     color-scheme: dark;
   }
@@ -177,6 +216,9 @@
 
   --ombre:      0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .3);
   --ombre-haut: 0 2px 6px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .45);
+  --ombre-carte: inset 0 1px 0 rgba(255, 255, 255, .05), 0 1px 2px rgba(0, 0, 0, .3);
+
+  --filtre-visuel: brightness(.9);
 
   color-scheme: dark;
 }
@@ -270,7 +312,9 @@ h1, h2, h3, h4 {
   text-wrap: balance;
 }
 
-p { margin: 0 0 var(--esp-m); }
+/* text-wrap: pretty : le navigateur équilibre la fin du paragraphe, pour ne
+   pas laisser un mot seul sur la dernière ligne. */
+p { margin: 0 0 var(--esp-m); text-wrap: pretty; }
 p:last-child { margin-bottom: 0; }
 
 a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -335,6 +379,10 @@ code, .donnees {
   font-size: 0.9em;
 }
 
+/* Le texte sélectionné prend la teinte de l'accent, en transparence : la
+   sélection se voit sans masquer le texte, de jour comme de nuit. */
+::selection { background: color-mix(in srgb, var(--accent) 32%, transparent); }
+
 
 /* ==========================================================================
    07. MISE EN PAGE GÉNÉRALE
@@ -371,7 +419,12 @@ body {
   background: color-mix(in srgb, var(--brume) 88%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--trait);
+  transition: box-shadow .25s ease;
 }
+
+/* Dès que la page a défilé, app.js pose cette classe : l'en-tête reçoit une
+   ombre, on voit qu'il passe AU-DESSUS du contenu. */
+.entete--decollee { box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .55); }
 
 .entete__interieur {
   max-width: var(--largeur-max);
@@ -523,7 +576,7 @@ body {
   border-radius: 2px;
   /* Le dégradé fait toujours la hauteur totale du fil : plus on descend,
      plus on révèle de couleurs. C'est ça, le signal qui parcourt l'infra. */
-  background-image: linear-gradient(to bottom, var(--fil-1), var(--fil-2) 55%, var(--fil-3));
+  background-image: var(--degrade-fil-v);
   background-size: 100% 100vh;
   background-repeat: repeat-y;
   transition: height .12s linear;
@@ -671,39 +724,54 @@ body {
   max-width: none;
 }
 
-/* La bande de chiffres clés. Deux colonnes sur téléphone ; au-delà, autant de
-   colonnes que de chiffres, chacune assez large pour que son libellé tienne
-   sur une ou deux lignes. */
+/* La bande de chiffres clés : un panneau, comme les cartes du site.
+   Sur téléphone, une ligne par chiffre : le nombre à gauche, son libellé à
+   droite, un filet entre deux lignes. overflow: hidden arrête les filets et
+   les petits traits dégradés à l'arrondi du panneau.
+   C'est une grille sans colonnes déclarées : elle n'en a donc qu'une, et
+   chaque chiffre y prend une ligne. La tablette a sa propre disposition
+   (juste après .chiffre__libelle) ; le grand écran aussi (section 21, à
+   partir de 1100 px). */
 .chiffres {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--esp-m) var(--esp-l);
   margin-top: var(--esp-xl);
-  padding-top: var(--esp-l);
-  border-top: 1px solid var(--trait);
-}
-@media (min-width: 700px) {
-  .chiffres { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+  background: var(--panneau);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre-carte);
+  overflow: hidden;
 }
 
 .chiffre {
+  position: relative;          /* sert de repère au petit trait dégradé */
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: var(--esp-m);
+  /* 4 px de plus à gauche : la place du petit trait dégradé. */
+  padding: var(--esp-s) var(--esp-m) var(--esp-s) calc(var(--esp-m) + 4px);
+  border-top: 1px solid var(--trait);
 }
-/* Le petit trait au dégradé du Fil, au-dessus de chaque nombre. */
+.chiffre:first-child { border-top: 0; }
+
+/* Le petit trait au dégradé du Fil, sur le bord gauche de chaque chiffre. */
 .chiffre::before {
   content: "";
-  width: 28px;
-  height: 3px;
-  margin-bottom: var(--esp-xs);
-  border-radius: 2px;
-  background-image: linear-gradient(90deg, var(--fil-1), var(--fil-2), var(--fil-3));
+  position: absolute;
+  left: 0; top: 26%; bottom: 26%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background-image: var(--degrade-fil-v);
 }
 .chiffre__nombre {
+  /* flex: none et une largeur réservée à trois chiffres : d'une ligne à
+     l'autre, les libellés démarrent au même endroit. */
+  flex: none;
+  min-width: 3.1ch;
   font-family: var(--police-titre);
-  font-size: clamp(2rem, 6vw, 2.75rem);
+  font-size: clamp(1.9rem, 5vw, 2.4rem);
+  font-weight: 700;
   line-height: 1;
+  letter-spacing: -0.02em;
   /* Chiffres de largeur identique : le nombre ne « tremble » pas pendant
      qu'il défile. */
   font-variant-numeric: tabular-nums;
@@ -711,8 +779,32 @@ body {
 }
 .chiffre__libelle {
   font-size: var(--t-petit);
+  line-height: 1.4;
   color: var(--ardoise);
-  max-width: 24ch;
+}
+
+/* Tablette et petit ordinateur : les chiffres côte à côte sur une seule
+   rangée, le nombre au-dessus de son libellé.
+   AUTANT DE CASES QUE DE CHIFFRES, toutes de la même largeur. La grille se
+   remplit par colonnes (grid-auto-flow: column) et chaque chiffre crée la
+   sienne ; minmax(0, 1fr) leur donne des parts égales, même si un libellé est
+   plus long que les autres. Avec un nombre de colonnes écrit en dur (trois),
+   un chiffre masqué parce qu'il vaut zéro laissait un tiers du panneau vide,
+   et un quatrième chiffre ajouté dans data.js passait seul sur une deuxième
+   rangée.
+   Les filets passent alors ENTRE les colonnes : celui du haut de chaque case
+   est retiré, celui de gauche le remplace (sauf pour la première case). */
+@media (min-width: 640px) and (max-width: 1099.98px) {
+  .chiffres { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .chiffre {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: var(--esp-m) var(--esp-m) var(--esp-m) calc(var(--esp-m) + 4px);
+    border-top: 0;
+    border-left: 1px solid var(--trait);
+  }
+  .chiffre:first-child { border-left: 0; }
 }
 
 .bouton {
@@ -720,14 +812,18 @@ body {
   align-items: center;
   justify-content: center;
   gap: var(--esp-xs);
-  padding: 0.8rem 1.5rem;
+  /* 48 px de haut au minimum : une cible confortable au doigt, quelle que
+     soit la longueur du libellé. */
+  min-height: 48px;
+  padding: 0.7rem 1.4rem;
   border-radius: 999px;
   text-decoration: none;
   font-weight: 700;
   font-size: 0.95rem;
   line-height: 1.2;
   border: 2px solid var(--accent);
-  transition: transform .15s, box-shadow .15s;
+  transition: transform .18s var(--courbe), box-shadow .18s var(--courbe),
+              background-color .18s, border-color .18s, color .18s;
 
   /* SANS CES DEUX LIGNES, LES BOUTONS SE CASSENT.
      Un bouton dans une rangée flex rétrécit par défaut : si la rangée est
@@ -738,21 +834,35 @@ body {
   white-space: nowrap;
 }
 
+/* Le bouton plein porte le même reflet d'un pixel que les cartes. Au survol,
+   il fonce (fond et bordure ensemble) et se détache sur une ombre de sa
+   propre couleur. */
 .bouton--plein {
   background: var(--accent);
   color: var(--brume);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
 }
 .bouton--plein:hover {
+  background: var(--accent-fort);
+  border-color: var(--accent-fort);
   color: var(--brume);
   transform: translateY(-2px);
-  box-shadow: var(--ombre);
+  box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 .bouton--vide {
   background: transparent;
   color: var(--accent);
 }
-.bouton--vide:hover { transform: translateY(-2px); box-shadow: var(--ombre); }
+/* Le bouton vide ne porte pas d'ombre : au survol, il se remplit d'un voile
+   de la couleur d'accent. */
+.bouton--vide:hover { background: var(--accent-doux); transform: translateY(-2px); }
+
+/* Bouton compact : pour une rangée de liens secondaires (les boutons de
+   vérification de la page Certifications), qui ne doivent pas peser autant
+   que l'action principale d'une page. 44 px : il reste facile à viser.
+   À laisser APRÈS .bouton : même poids, c'est la dernière règle qui gagne. */
+.bouton--compact { min-height: 44px; padding: 0.5rem 1.05rem; font-size: var(--t-petit); border-width: 1px; }
 
 
 /* ==========================================================================
@@ -774,6 +884,48 @@ body {
   font-size: var(--t-sous);
 }
 
+/* « Derniers projets » partage sa ligne avec un lien vers la liste complète :
+   le titre à gauche, le lien à droite (il passe dessous si la place manque).
+   C'est alors la ligne qui porte les marges, et plus le titre. */
+.accueil-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-xs) var(--esp-m);
+  margin: var(--esp-xl) 0 var(--esp-m);
+}
+.accueil-entete .accueil-titre { margin: 0; }
+
+/* Le lien « Tous les projets ». Il est à côté du titre, pas dedans : il a
+   déjà la police du texte, seuls sa taille et son gras sont réglés ici.
+   position: relative : il sert de repère à sa zone de toucher (juste après). */
+.accueil-titre__lien {
+  position: relative;
+  font-size: var(--t-petit);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.accueil-titre__lien:hover { text-decoration: underline; }
+
+/* LA ZONE DE TOUCHER DU LIEN. Sa ligne de texte ne fait que 23 px de haut :
+   trop peu pour un doigt, qui a besoin de 44 px. Lui donner cette hauteur
+   écarterait le titre des cartes qui le suivent. On agrandit donc seulement
+   la zone qui répond : un bloc invisible de 44 px de haut, de la largeur du
+   lien et centré sur lui (il part 22 px au-dessus de son milieu). Il fait
+   partie du lien : le toucher, c'est toucher le lien. Rien ne bouge à
+   l'écran, et le contour de focus reste celui du texte. La marque du pied de
+   page reprend ce procédé (section 19). */
+.accueil-titre__lien::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 22px);
+  height: 44px;
+}
+
 .vignette {
   position: relative;
   display: flex;
@@ -784,6 +936,7 @@ body {
   background: var(--panneau);
   border: 1px solid var(--trait);
   border-radius: var(--rayon);
+  box-shadow: var(--ombre-carte);
   text-decoration: none;
   color: var(--encre);
   transition: transform .18s, box-shadow .18s, border-color .18s;
@@ -875,6 +1028,7 @@ body {
   background: var(--panneau);
   border: 1px solid var(--trait);
   border-radius: var(--rayon);
+  box-shadow: var(--ombre-carte);
 }
 /* Le portrait reprend le cadre de l'accueil, en plus petit. Deux classes :
    cette règle l'emporte sur les tailles « grand écran » du hero. */
@@ -890,6 +1044,10 @@ body {
 }
 .en-bref__valeur { margin: 0 0 var(--esp-s); font-weight: 700; line-height: 1.4; }
 .en-bref__actions { display: flex; flex-wrap: wrap; gap: var(--esp-s); margin-top: var(--esp-m); }
+/* Les deux boutons de l'encart s'étirent : côte à côte, ils se partagent la
+   rangée ; quand ils n'y tiennent pas, chacun prend toute la largeur au lieu
+   de laisser un trou à sa droite. */
+.en-bref__actions .bouton { flex: 1 1 auto; }
 
 
 /* ==========================================================================
@@ -948,15 +1106,33 @@ body {
   background: var(--panneau);
   border: 1px solid var(--trait);
   border-radius: var(--rayon);
+  box-shadow: var(--ombre-carte);
 }
 
+/* Le titre du domaine et, calé à droite sur la même ligne, le nombre de
+   compétences qu'il contient. */
 .domaine__titre {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-s);
   font-size: 1.05rem;
   margin-bottom: var(--esp-m);
   padding-bottom: var(--esp-s);
   border-bottom: 2px solid transparent;
   border-image: linear-gradient(90deg, var(--fil-1), var(--fil-2), var(--fil-3)) 1;
   border-image-slice: 0 0 1 0;
+}
+/* Le nombre est une donnée, pas un morceau du titre : petite police à
+   chasse fixe, sans gras. flex: none : il ne se comprime jamais, c'est le
+   nom du domaine qui passe à la ligne. */
+.domaine__compte {
+  flex: none;
+  font-family: var(--police-donnees);
+  font-size: var(--t-mini);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--ardoise);
 }
 
 .competence {
@@ -1018,11 +1194,13 @@ body {
   gap: var(--esp-m);
   max-width: 60ch;
   padding: var(--esp-l) var(--esp-m);
-  background: var(--voile);
+  /* Le liseré de gauche, au dégradé du Fil, est une bande de 3 px du fond et
+     non une bordure-image : celle-ci rendait les coins carrés (le procédé
+     est expliqué avec les compteurs, section 16 bis). La bordure, elle, est
+     transparente : le bloc garde le gabarit des cartes, sans trait autour. */
+  background: var(--degrade-fil-v) left / 3px 100% no-repeat border-box, var(--voile);
+  border: 1px solid transparent;
   border-radius: var(--rayon);
-  border-left: 3px solid transparent;
-  border-image: linear-gradient(to bottom, var(--fil-1), var(--fil-2), var(--fil-3)) 1;
-  border-image-slice: 0 0 0 1;
 }
 
 .projets__vide p {
@@ -1033,16 +1211,17 @@ body {
 
 /* La carte ENTIÈRE est un lien vers la page du projet.
    Bien plus facile à viser au doigt sur un téléphone qu'un petit bouton
-   dans un coin — et une seule tabulation au clavier au lieu de deux. */
+   dans un coin — et une seule tabulation au clavier au lieu de deux.
+   Elle n'a pas de marge intérieure : la vignette va d'un bord à l'autre, et
+   c'est le corps (.projet__corps) qui porte la marge du texte. */
 .projet {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-s);
   height: 100%;
-  padding: var(--esp-m);
   background: var(--panneau);
   border: 1px solid var(--trait);
   border-radius: var(--rayon);
+  box-shadow: var(--ombre-carte);
   color: var(--encre);
   text-decoration: none;
   transition: transform .18s, box-shadow .18s, border-color .18s;
@@ -1055,6 +1234,52 @@ body {
   border-color: var(--accent);
 }
 
+/* La vignette du schéma, en tête de carte : on voit ce qui a été monté avant
+   même de lire. Elle n'existe que si le projet a une illustration.
+   box-sizing: content-box : le format 16/10 est celui de la zone de l'image,
+   sans compter le trait du bas. Les vignettes étant elles aussi en 16/10,
+   elles remplissent alors le cadre exactement.
+   Le filtre : de nuit, la vignette (fond blanc) est légèrement atténuée pour
+   ne pas éblouir (--filtre-visuel, sections 01 et 02) ; elle reprend sa
+   pleine lumière au survol et au focus clavier. Il porte sur le cadre entier
+   et pas sur la seule image : sinon les marges blanches autour d'un schéma
+   qui ne remplit pas tout le cadre resteraient plus claires que lui. */
+.projet__visuel {
+  display: block;
+  box-sizing: content-box;
+  aspect-ratio: 16 / 10;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--trait);
+  overflow: hidden;
+  filter: var(--filtre-visuel);
+  transition: filter .3s;
+}
+.projet:hover .projet__visuel,
+.projet:focus-visible .projet__visuel { filter: none; }
+
+/* contain et non cover : un projet sans vignette affiche son schéma complet,
+   qui ne doit pas être rogné. Au survol, l'image grossit un peu dans son
+   cadre (qui coupe ce qui dépasse). */
+.projet__visuel img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform .5s var(--courbe);
+}
+.projet:hover .projet__visuel img,
+.projet:focus-visible .projet__visuel img { transform: scale(1.035); }
+
+/* Le corps de la carte : tout le texte. flex: 1 : il occupe la hauteur qui
+   reste sous la vignette, ce qui permet aux étiquettes de descendre en bas
+   de carte (margin-top: auto, plus bas). */
+.projet__corps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-s);
+  flex: 1;
+  padding: var(--esp-m);
+}
+
 .projet__periode {
   font-family: var(--police-donnees);
   font-size: var(--t-mini);
@@ -1062,7 +1287,7 @@ body {
   color: var(--ardoise);
 }
 
-.projet__titre { font-size: 1.15rem; }
+.projet__titre { font-size: 1.15rem; line-height: 1.2; letter-spacing: -0.01em; }
 
 .projet__sous-titre {
   display: block;
@@ -1085,13 +1310,42 @@ body {
   padding-top: var(--esp-s);
 }
 
+/* L'étiquette : un filet fin et un fond à demi transparent. Elle se détache
+   ainsi sur le blanc d'une carte comme sur le fond de la page, sans peser. */
 .tag {
   padding: 3px 9px;
+  border: 1px solid var(--trait);
   border-radius: 999px;
-  background: var(--voile);
+  background: color-mix(in srgb, var(--voile) 65%, transparent);
   color: var(--ardoise);
   font-family: var(--police-donnees);
   font-size: var(--t-mini);
+  line-height: 1.5;
+}
+
+/* Sur une carte, les étiquettes tiennent sur deux rangées : app.js replie
+   celles qui dépassent dans un « +N ». Il est en pointillés et à la couleur
+   d'accent, pour qu'on ne le prenne pas pour un outil de plus. */
+.tag--plus { color: var(--accent); border-style: dashed; }
+
+/* Une étiquette repliée porte l'attribut hidden. Aujourd'hui cela suffit à
+   la masquer. Cette règle garantit que ce sera encore vrai le jour où .tag
+   recevra un « display » : sans elle, il l'emporterait sur hidden et toutes
+   les étiquettes repliées réapparaîtraient. */
+.tag[hidden] { display: none; }
+
+/* Le pied de carte, sous un filet : la documentation à gauche, l'appel à
+   droite ; l'un sous l'autre quand la carte est trop étroite. C'est lui qui
+   porte la marge du haut, pas ses deux éléments. */
+.projet__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-xs) var(--esp-m);
+  margin-top: var(--esp-s);
+  padding-top: var(--esp-s);
+  border-top: 1px solid var(--trait);
 }
 
 /* Le repère « documentation technique » sur la carte.
@@ -1101,7 +1355,6 @@ body {
   display: flex;
   align-items: baseline;
   gap: var(--esp-xs);
-  margin-top: var(--esp-s);
   font-family: var(--police-donnees);
   font-size: var(--t-mini);
   color: var(--ardoise);
@@ -1115,7 +1368,6 @@ body {
 /* L'appel à l'action, en bas de la carte. Ce n'est pas un vrai bouton :
    c'est un texte, parce que la carte entière est déjà le lien. */
 .projet__appel {
-  margin-top: var(--esp-s);
   color: var(--accent);
   font-size: var(--t-petit);
   font-weight: 700;
@@ -1133,26 +1385,50 @@ body {
 
 .projet-page { max-width: 68rem; }
 
-/* Le recit et la fiche : une colonne sur telephone, deux au-dela. */
+/* Le retour à la liste des projets, au-dessus du titre : on sait d'où l'on
+   vient, et on y retourne sans chercher le menu. Le lien fait 44 px de haut,
+   pour être facile à viser au doigt. */
+.ariane {
+  margin-bottom: var(--esp-s);
+  font-family: var(--police-donnees);
+  font-size: var(--t-mini);
+  letter-spacing: 0.06em;
+}
+.ariane a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.ariane a:hover { text-decoration: underline; }
+
+/* Le récit et la fiche : une colonne sur téléphone, deux au-delà.
+   Le récit occupe toute sa colonne, pour que le schéma, placé en tête,
+   démarre à la hauteur de la fiche et profite de la largeur. Seul le texte
+   de chaque étape reste borné à une largeur de lecture. */
 .projet-corps { display: grid; gap: var(--esp-xl); }
-.projet-texte { min-width: 0; max-width: 62ch; }
-.projet-lateral { min-width: 0; display: grid; gap: var(--esp-m); align-content: start; }
+.projet-texte { min-width: 0; }
+.projet-texte > .etape { max-width: 64ch; }
+.projet-lateral { min-width: 0; display: grid; gap: var(--esp-s); align-content: start; }
 .projet-lateral .etape { margin-bottom: 0; padding: var(--esp-m); background: var(--panneau);
-  border: 1px solid var(--trait); border-radius: var(--rayon); }
+  border: 1px solid var(--trait); border-radius: var(--rayon); box-shadow: var(--ombre-carte); }
 
 @media (min-width: 1000px) {
-  .projet-corps { grid-template-columns: minmax(0, 1fr) 21rem; column-gap: var(--esp-xl); align-items: start; }
-  /* La fiche suit la lecture. Sous l'en-tete fixe (environ 70 px). */
+  .projet-corps { grid-template-columns: minmax(0, 1fr) 20.5rem; column-gap: clamp(2rem, 4vw, 3.5rem); align-items: start; }
+}
+/* La fiche suit la lecture, sous l'en-tête fixe (environ 70 px)… à condition
+   de tenir dans la fenêtre. Elle ne contient plus que les documents et les
+   outils (les compétences du référentiel sont dans le récit : avec elles, elle
+   mesurait 880 à 1 020 px de haut et ne tenait dans aucune fenêtre de
+   portable). Dans une fenêtre basse (moins de 44rem, soit 704 px de haut),
+   même cette fiche courte serait coupée : elle n'est donc collante qu'au-delà,
+   et défile avec la page en dessous. */
+@media (min-width: 1000px) and (min-height: 44rem) {
   .projet-lateral { position: sticky; top: 5.5rem; }
 }
 
-/* L'illustration en tête de la page projet. Le schéma a un fond clair : on
-   l'encadre plutôt que de le laisser flotter sur le fond sombre du mode nuit. */
-.projet-figure { margin: 0 0 var(--esp-xl); }
+/* L'illustration, en tête du récit. Le schéma a un fond clair : on
+   l'encadre plutôt que de le laisser flotter sur le fond sombre du mode nuit.
+   Il prend toute la largeur de sa colonne. */
+.projet-figure { margin: 0 0 var(--esp-l); }
 .projet-figure img {
   display: block;
   width: 100%;
-  max-width: 725px;
   height: auto;
   background: #FFFFFF;
   border: 1px solid var(--trait);
@@ -1164,8 +1440,52 @@ body {
   color: var(--ardoise);
 }
 
-/* Chaque étape du récit : contexte, problème, solution, outils… */
-.etape { margin-bottom: var(--esp-xl); }
+/* Un clic sur le schéma l'ouvre en grand (voir la visionneuse, plus bas).
+   Le bouton, transparent, est POSÉ SUR l'image et non autour : l'image garde
+   ainsi sa description pour les lecteurs d'écran. Il la recouvre exactement
+   et en reprend l'arrondi : au clavier, le contour de focus (section 05)
+   encadre donc le schéma entier. */
+.projet-figure__cadre { position: relative; }
+.projet-figure__bouton {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--rayon);
+  cursor: zoom-in;
+}
+/* La pastille « Agrandir », dans le coin du schéma. Elle reste sombre dans
+   les deux thèmes, puisque le schéma dessous est toujours clair. Masquée au
+   repos, elle monte de 4 px en apparaissant, au survol comme au focus. */
+.projet-figure__loupe {
+  position: absolute;
+  right: 10px; bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(10, 26, 34, .82);
+  color: #EAF2F4;
+  font-family: var(--police-donnees);
+  font-size: var(--t-mini);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .18s, transform .18s var(--courbe);
+}
+.projet-figure__bouton:hover .projet-figure__loupe,
+.projet-figure__bouton:focus-visible .projet-figure__loupe { opacity: 1; transform: none; }
+/* Sur un écran tactile, rien ne se survole : la pastille reste affichée,
+   sinon rien n'indiquerait que le schéma s'agrandit. */
+@media (hover: none) { .projet-figure__loupe { opacity: 1; transform: none; } }
+
+/* Chaque étape du récit : contexte, problème, solution, outils…
+   L'écart entre deux étapes suit la largeur de l'écran, de 2 à 3 rem. */
+.etape { margin-bottom: clamp(2rem, 5vw, 3rem); }
+/* La dernière étape du récit ne pousse rien sous elle : c'est la grille
+   (.projet-corps) et la navigation entre projets qui font l'écart. */
+.projet-texte > .etape:last-child { margin-bottom: 0; }
 
 .etape__label {
   display: inline-block;
@@ -1206,30 +1526,105 @@ body {
   transform: rotate(45deg);
 }
 
-/* Le bloc « La documentation ».
-   Encadré, parce que c'est la seule pièce qui permet de vérifier tout ce
-   que la page affirme : elle ne doit pas se lire comme un paragraphe
-   ordinaire. */
-.etape--document {
-  padding: var(--esp-m);
-  background: var(--panneau);
-  border: 1px solid var(--trait);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--rayon);
+/* Le bloc « Documents », en tête de la fiche. C'est la seule pièce qui
+   permet de vérifier tout ce que la page affirme : il ne doit pas se lire
+   comme un bloc ordinaire. Son cadre est celui de tous les blocs de la fiche
+   (.projet-lateral .etape, plus haut) ; il s'en distingue par un liseré au
+   dégradé du Fil sur le bord haut, comme les compteurs de la page
+   Certifications (section 16 bis, où le procédé est expliqué).
+   Deux classes, et écrit APRÈS .projet-lateral .etape : à poids égal, c'est
+   cette règle-ci qui gagne. C'est donc ICI qu'on règle l'aspect du bloc : une
+   règle « .etape--document » toute seule (une seule classe) perdrait contre
+   .projet-lateral .etape, et rien ne changerait à l'écran. */
+.projet-lateral .etape--document {
+  border-top-color: transparent;
+  background: var(--degrade-fil) top / 100% 3px no-repeat border-box, var(--panneau);
 }
 .etape--document p { margin-top: 0; }
 
-/* Ce bouton porte un libelle long (« ... 100 pages, PDF, 3,1 Mo »). La regle
-   generale .bouton interdit le retour a la ligne, ce qui convient a une
-   rangee de boutons courts mais fait deborder celui-ci sur un telephone.
-   Ici, et seulement ici, on rend le retour a la ligne possible. */
-.etape--document .bouton + .bouton { margin-left: var(--esp-s); }
+/* La ligne sous le titre : ce que contient la documentation (pages, poids).
+   Sa taille est celle du texte des étapes : la règle « .etape p », plus
+   précise qu'une classe seule, s'applique ici aussi. */
+.fiche__meta { margin: 0 0 var(--esp-s); color: var(--ardoise); }
+
+/* Les boutons de la fiche : un par rangée, sur toute la largeur de la
+   colonne. La règle générale .bouton interdit le retour à la ligne ; ici, un
+   libellé plus long que la colonne passe sur deux lignes au lieu de
+   déborder. */
 .etape--document .bouton {
+  display: flex;
+  width: 100%;
   margin-top: var(--esp-s);
   white-space: normal;
-  max-width: 100%;
   text-align: center;
 }
+
+/* --- La visionneuse : le schéma en grand, dans une fenêtre -----------------
+   Une boîte de dialogue, ouverte par app.js au clic sur le schéma. Comme le
+   schéma, elle est blanche dans les deux thèmes : ses couleurs sont donc
+   écrites en dur ici, elles ne suivent pas le mode nuit. */
+.visionneuse {
+  width: min(96vw, 1500px);
+  max-width: none;
+  max-height: 94vh;
+  padding: 0;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-grand);
+  background: #FFFFFF;
+  color: #0D2531;
+  overflow: hidden;
+}
+/* Le voile derrière la fenêtre : la page s'efface, le schéma reste seul. */
+.visionneuse::backdrop { background: rgba(4, 12, 16, .82); backdrop-filter: blur(3px); }
+
+.visionneuse__barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-m);
+  padding: 8px 8px 8px var(--esp-m);
+  border-bottom: 1px solid #D3DFE1;
+  font-size: var(--t-petit);
+}
+.visionneuse__lien { display: inline-flex; align-items: center; min-height: 44px; color: #0B6E6D; font-weight: 700; }
+/* Survolé, un lien prend la couleur --accent-fort (section 04). De nuit,
+   c'est un turquoise très clair : sur le blanc de la fenêtre, le libellé
+   disparaissait sous la souris. Ici, le lien fonce donc dans les deux
+   thèmes, avec la couleur de survol du mode jour. */
+.visionneuse__lien:hover { color: #085150; }
+.visionneuse__fermer {
+  flex: none;
+  min-width: 44px; min-height: 44px;
+  padding: 0 var(--esp-s);
+  border: 1px solid #6B8390;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #0D2531;
+  font-weight: 700;
+}
+
+/* La zone du schéma défile dans les deux sens. Sa hauteur est limitée à
+   celle de la fenêtre (94vh au plus) moins 63 px : les 61 px de la barre
+   (des boutons de 44 px, 8 px de marge au-dessus et au-dessous, 1 px de
+   filet) et les deux bordures de 1 px de la fenêtre. Le compte doit être
+   exact : trop haute d'un seul pixel, la zone dépasse sous la bordure du bas
+   de la fenêtre, qui coupe sa dernière rangée ; et au clavier, dès qu'elle
+   reçoit le focus, tout le contenu de la fenêtre remonte d'un pixel.
+   overscroll-behavior: contain : arrivé au bord du schéma, le défilement
+   s'arrête là au lieu d'entraîner la page restée derrière. */
+.visionneuse__zone { max-height: calc(94vh - 63px); overflow: auto; overscroll-behavior: contain; }
+/* Sur un petit écran, le schéma garde une taille lisible (860 px au moins) :
+   on le fait glisser. max-width: none lève la limite générale des images
+   (section 04), qui l'empêcherait de dépasser de la fenêtre. */
+.visionneuse__zone img { display: block; width: 100%; min-width: 860px; max-width: none; height: auto; }
+
+/* Le focus clavier dans la fenêtre. Elle est blanche même de nuit : le
+   contour garde donc la teinte d'accent du mode jour (le turquoise du mode
+   nuit ne se verrait presque pas sur du blanc). Celui de la zone du schéma
+   est tracé VERS L'INTÉRIEUR : à l'extérieur, la fenêtre (overflow: hidden)
+   le couperait. */
+.visionneuse :focus-visible { outline-color: #0B6E6D; }
+.visionneuse__zone:focus-visible { outline-offset: -3px; }
 
 /* --- Aller au projet précédent / suivant, sans repasser par la liste ------ */
 .projet-navigation {
@@ -1247,15 +1642,19 @@ body {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: var(--esp-s) var(--esp-m);
+  padding: var(--esp-m);
   background: var(--panneau);
   border: 1px solid var(--trait);
   border-radius: var(--rayon);
+  box-shadow: var(--ombre-carte);
   text-decoration: none;
   color: var(--encre);
   transition: border-color .18s, transform .18s;
 }
 .voisin:hover { color: var(--encre); border-color: var(--accent); transform: translateY(-2px); }
+/* Le projet suivant est calé à droite : chaque carte penche du côté où elle
+   mène, comme sa flèche. */
+.voisin--suivant { align-items: flex-end; text-align: right; }
 
 .voisin__label {
   font-family: var(--police-donnees);
@@ -1296,40 +1695,77 @@ body {
    16. PARCOURS
    ========================================================================== */
 
-.frise { display: flex; flex-direction: column; gap: var(--esp-l); }
+/* La frise : une carte par étape, chacune branchée sur Le Fil. Elle est
+   bornée en largeur : étirées sur toute la page, les cartes donneraient des
+   lignes trop longues à lire. */
+.frise { display: flex; flex-direction: column; gap: var(--esp-m); max-width: 52rem; }
 
 .etape-frise {
-  position: relative;
-  padding-left: var(--esp-l);
+  position: relative;          /* sert de repère au noeud et à sa branche */
+  padding: var(--esp-m);
+  background: var(--panneau);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre-carte);
 }
 
-/* Chaque étape porte son propre petit noeud, en écho au Fil. */
+/* Le noeud de l'étape est posé SUR Le Fil, comme celui des titres de page
+   (section 09) : même calcul, à partir de --fil-x et --page-pad, donc il suit
+   Le Fil à toutes les largeurs d'écran. Sa bordure à la couleur du fond le
+   détache de la piste. */
 .etape-frise::before {
   content: "";
   position: absolute;
-  left: 0; top: 0.5em;
-  width: 10px; height: 10px;
+  left: calc(var(--fil-x) - var(--page-pad) - 6px);
+  top: 1.6rem;
+  width: 12px; height: 12px;
   background: var(--accent);
+  border: 2px solid var(--brume);
   transform: rotate(45deg);
   border-radius: 2px;
 }
+/* La branche : un trait qui relie le noeud à sa carte. Il part juste après
+   le noeud et « right: 100% » l'arrête au bord gauche de la carte. */
 .etape-frise::after {
   content: "";
   position: absolute;
-  left: 4px; top: 1.7em; bottom: calc(-1 * var(--esp-l));
-  width: 2px;
+  left: calc(var(--fil-x) - var(--page-pad) + 8px);
+  right: 100%;
+  top: calc(1.6rem + 5px);
+  height: 2px;
   background: var(--trait);
 }
-.etape-frise:last-child::after { display: none; }
 
+/* La période et, à côté, le type de l'étape. */
 .etape-frise__periode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-s);
+  margin-bottom: var(--esp-xs);
   font-family: var(--police-donnees);
   font-size: var(--t-mini);
   letter-spacing: 0.06em;
   color: var(--ardoise);
 }
 
-.etape-frise__titre { font-size: 1.05rem; margin: 2px 0; }
+/* Le type de l'étape (formation, stage, certification), en pastille. Le mot
+   est toujours écrit : la couleur ne fait que le souligner. Le contour
+   prend la couleur du texte (currentColor), donc celle du type. */
+.etape-frise__type {
+  padding: 1px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--police-donnees);
+  font-size: var(--t-mini);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.etape-frise__type--stage { color: var(--fil-3); }
+.etape-frise__type--certification { color: var(--fil-2); }
+
+.etape-frise__titre { font-size: 1.15rem; margin: 0 0 2px; }
 
 .etape-frise__lieu {
   font-size: var(--t-petit);
@@ -1337,7 +1773,9 @@ body {
   margin: 0 0 var(--esp-xs);
 }
 
-.etape-frise__detail { font-size: var(--t-petit); margin: 0; }
+/* Le détail se lit comme un paragraphe ordinaire : taille et couleur du
+   texte courant, largeur de lecture. */
+.etape-frise__detail { max-width: 62ch; margin: 0; font-size: var(--t-texte); color: var(--encre); }
 
 /* Renvoi vers une autre page, en fin de section. */
 .renvoi {
@@ -1366,15 +1804,24 @@ body {
   margin-bottom: var(--esp-l);
 }
 
+/* Chaque compteur porte un liseré au dégradé du Fil sur son bord haut.
+   COMMENT IL EST FAIT, ET POURQUOI. Ce liseré n'est pas une bordure-image :
+   border-image ne tient pas compte de border-radius, et les coins de la
+   carte redevenaient carrés. C'est une bande de 3 px du FOND, posée en haut ;
+   le fond, lui, suit l'arrondi. « border-box » fait partir la bande du bord
+   extérieur de la carte, sous la bordure du haut : celle-ci est donc rendue
+   transparente pour la laisser voir. Les trois autres bordures gardent leur
+   filet.
+   Le même procédé sert aux sujets de veille, à la carte des coordonnées, au
+   bloc « Documents » d'un projet et, sur le bord gauche, au formulaire. */
 .compteur {
   flex: 1 1 130px;
   padding: var(--esp-m);
-  background: var(--panneau);
+  background: var(--degrade-fil) top / 100% 3px no-repeat border-box, var(--panneau);
   border: 1px solid var(--trait);
+  border-top-color: transparent;
   border-radius: var(--rayon);
-  border-top: 3px solid transparent;
-  border-image: linear-gradient(90deg, var(--fil-1), var(--fil-2), var(--fil-3)) 1;
-  border-image-slice: 1 0 0 0;
+  box-shadow: var(--ombre-carte);
 }
 
 .compteur__nombre {
@@ -1413,10 +1860,13 @@ body {
   color: var(--ardoise);
 }
 
+/* Les boutons de vérification sont secondaires (boutons « compacts », voir
+   section 10) : ils se serrent un peu plus d'une rangée à l'autre que sur
+   une même rangée. */
 .verification__boutons {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--esp-s);
+  gap: var(--esp-xs) var(--esp-s);
   max-width: 100%;
 }
 /* Sur un écran très étroit, un libellé long passe sur deux lignes au lieu de
@@ -1424,8 +1874,10 @@ body {
 .verification__boutons .bouton { max-width: 100%; white-space: normal; text-align: center; }
 
 /* Le sommaire de la page : une pastille par catégorie, avec son nombre de
-   titres. 44 px de haut au minimum, pour être facile à viser au doigt. */
-.certifs-sommaire { margin-bottom: var(--esp-xl); }
+   titres. 44 px de haut au minimum, pour être facile à viser au doigt.
+   La page Compétences reprend ce sommaire tel quel : une pastille par
+   domaine, avec son nombre de compétences. */
+.certifs-sommaire { margin-bottom: var(--esp-l); }
 .certifs-sommaire__liste { display: flex; flex-wrap: wrap; gap: var(--esp-s); }
 .certifs-sommaire__lien {
   display: inline-flex;
@@ -1436,6 +1888,7 @@ body {
   background: var(--panneau);
   border: 1px solid var(--trait);
   border-radius: 999px;
+  box-shadow: var(--ombre-carte);
   color: var(--encre);
   font-size: var(--t-petit);
   font-weight: 700;
@@ -1480,6 +1933,7 @@ body {
   background: var(--panneau);
   border: 1px solid var(--trait);
   border-radius: var(--rayon);
+  box-shadow: var(--ombre-carte);
   transition: border-color .18s;
 }
 .certif:hover { border-color: var(--accent); }
@@ -1565,14 +2019,15 @@ body {
 
 .veille { display: grid; gap: var(--esp-m); }
 
+/* Un liseré au dégradé du Fil sur le bord haut, comme les compteurs : une
+   bande du fond sous une bordure transparente (voir section 16 bis). */
 .sujet {
   padding: var(--esp-m);
-  background: var(--panneau);
+  background: var(--degrade-fil) top / 100% 3px no-repeat border-box, var(--panneau);
   border: 1px solid var(--trait);
+  border-top-color: transparent;
   border-radius: var(--rayon);
-  border-top: 3px solid transparent;
-  border-image: linear-gradient(90deg, var(--fil-1), var(--fil-2), var(--fil-3)) 1;
-  border-image-slice: 1 0 0 0;
+  box-shadow: var(--ombre-carte);
 }
 
 .sujet__titre { font-size: 1.05rem; margin-bottom: var(--esp-s); }
@@ -1626,13 +2081,13 @@ body {
    son bouton « Copier ». */
 .direct {
   margin-bottom: var(--esp-s);
-  background: var(--panneau);
+  /* Un liseré au dégradé du Fil sur le bord haut, comme les compteurs : une
+     bande du fond sous une bordure transparente (voir section 16 bis). */
+  background: var(--degrade-fil) top / 100% 3px no-repeat border-box, var(--panneau);
   border: 1px solid var(--trait);
+  border-top-color: transparent;
   border-radius: var(--rayon);
-  /* Un liseré au dégradé du Fil sur le bord haut, comme les compteurs. */
-  border-top: 3px solid transparent;
-  border-image: linear-gradient(90deg, var(--fil-1), var(--fil-2), var(--fil-3)) 1;
-  border-image-slice: 1 0 0 0;
+  box-shadow: var(--ombre-carte);
 }
 
 .direct__ligne {
@@ -1707,6 +2162,19 @@ a.direct__valeur:focus-visible {
 .copier:hover { border-color: var(--accent); background: var(--voile); }
 .copier--fait { border-color: var(--accent); color: var(--accent); }
 
+/* Sur un téléphone étroit, l'adresse et le bouton « Copier » ne tiennent pas
+   côte à côte sans couper l'adresse en deux. La ligne s'autorise donc à
+   passer à la ligne : l'adresse, un peu plus petite, tient sur la sienne, et
+   le bouton passe dessous, aligné sur le texte (22 px d'icône plus l'écart).
+   À laisser APRÈS les règles de .direct__texte, .direct__valeur et .copier :
+   même poids, c'est la dernière qui gagne. */
+@media (max-width: 479.98px) {
+  .direct__ligne { flex-wrap: wrap; }
+  .direct__texte { flex: 1 1 60%; }
+  .direct__valeur { font-size: clamp(0.95rem, 4.1vw, 1.5rem); }
+  .direct__ligne .copier { margin-left: calc(22px + var(--esp-s)); }
+}
+
 /* La confirmation de copie. Sa hauteur est réservée : le bouton CV en dessous
    ne saute pas quand le message apparaît ou disparaît. */
 .direct__etat {
@@ -1740,6 +2208,7 @@ a.direct__valeur:focus-visible {
   background: var(--panneau);
   border: 1px solid var(--trait);
   border-radius: var(--rayon);
+  box-shadow: var(--ombre-carte);
   /* Les coins des lignes suivent l'arrondi de la carte. */
   overflow: hidden;
 }
@@ -1795,12 +2264,14 @@ a.direct__valeur:focus-visible {
   max-width: 42rem;
   margin-bottom: var(--esp-l);
   padding: var(--esp-m);
-  background: var(--panneau);
+  /* Un liseré au dégradé du Fil sur le bord GAUCHE, sur toute la hauteur :
+     le même procédé que pour les compteurs (une bande du fond sous une
+     bordure transparente, voir section 16 bis), tourné d'un quart de tour. */
+  background: var(--degrade-fil-v) left / 3px 100% no-repeat border-box, var(--panneau);
   border: 1px solid var(--trait);
+  border-left-color: transparent;
   border-radius: var(--rayon);
-  border-left: 3px solid transparent;
-  border-image: linear-gradient(to bottom, var(--fil-1), var(--fil-2), var(--fil-3)) 1;
-  border-image-slice: 0 0 0 1;
+  box-shadow: var(--ombre-carte);
 }
 
 .formulaire__intro {
@@ -1878,6 +2349,17 @@ a.direct__valeur:focus-visible {
   border-width: 2px;
 }
 
+/* Le bouton d'envoi. Son libellé (« Ouvrir mon message dans Gmail ») est
+   long, et la règle générale .bouton interdit le retour à la ligne : sur un
+   écran de moins de 360 px de large, le bouton sortait de la carte du
+   formulaire, puis de l'écran. En dessous de cette largeur, le libellé passe
+   donc sur deux lignes (white-space: normal). text-wrap: balance équilibre
+   ces deux lignes, au lieu de laisser « Gmail » seul sur la seconde ; un
+   navigateur qui ne le connaît pas garde le simple retour à la ligne. */
+@media (max-width: 359.98px) {
+  .formulaire > .bouton { white-space: normal; text-wrap: balance; }
+}
+
 /* Le message affiché après le clic. Il est annoncé par les lecteurs d'écran
    grâce au role="status" posé dans le HTML. */
 .formulaire__etat {
@@ -1917,34 +2399,83 @@ a.copier:hover { color: var(--encre); }
    19. PIED DE PAGE
    ========================================================================== */
 
+/* Le pied de page, en trois blocs et une ligne de bas : qui je suis, le plan
+   du site, où me retrouver ; puis le copyright et le retour en haut de page.
+   Les blocs s'empilent sur téléphone et passent en trois colonnes à partir de
+   640 px (section 21). */
 .pied {
+  position: relative;          /* sert de repère au filet dégradé */
   margin-top: var(--esp-xl);
   border-top: 1px solid var(--trait);
   background: var(--panneau);
 }
+/* Un filet au dégradé du Fil, posé sur le trait du haut (d'où le -1px) : la
+   page se termine sur la couleur qui l'a accompagnée. */
+.pied::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto 0;
+  height: 2px;
+  background: var(--degrade-fil);
+  opacity: .7;
+}
 
 .pied__interieur {
+  display: grid;
+  gap: var(--esp-l);
+  align-items: start;
   max-width: var(--largeur-max);
   margin: 0 auto;
-  padding: var(--esp-l) var(--esp-m);
+  padding: var(--esp-l) var(--esp-m) var(--esp-m);
   font-size: var(--t-petit);
   color: var(--ardoise);
 }
 
 .pied p { margin-bottom: var(--esp-xs); }
-.pied__tech { margin-top: var(--esp-m); font-size: var(--t-mini); }
+
+/* Premier bloc : la marque du site et, dessous, le poste visé. Dans le pied,
+   la marque reprend sa hauteur naturelle (34 px, celle de la pastille) : avec
+   les 44 px qu'elle a dans l'en-tête, elle s'écarterait de la phrase qui la
+   suit. Au doigt, elle garde pourtant ses 44 px : sa zone de toucher est
+   agrandie par un bloc invisible centré sur elle, qui ne déplace rien (le
+   procédé est expliqué avec le lien « Tous les projets », section 10 bis). */
+.pied__marque { display: grid; gap: var(--esp-xs); }
+.pied__marque .marque { position: relative; min-height: 0; }
+.pied__marque .marque::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 22px);
+  height: 44px;
+}
+.pied__role { max-width: 34ch; color: var(--ardoise); }
+
+/* Le petit titre des deux blocs de liens. C'est un paragraphe du pied : sa
+   marge basse est celle de la règle « .pied p », plus haut. Inutile de la
+   réécrire ici : « .pied p » pèse plus lourd qu'une classe seule, et c'est
+   elle qui gagnerait. */
+.pied__titre {
+  font-family: var(--police-donnees);
+  font-size: var(--t-mini);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ardoise);
+}
 
 /* Le plan du site : toutes les pages rappelées en bas, pour qu'on ne soit
-   jamais coincé après avoir fini de lire. */
-.pied__plan { margin: var(--esp-m) 0; }
-
+   jamais coincé après avoir fini de lire. Sur deux colonnes, chacune à la
+   largeur de son lien le plus long. La liste « Me retrouver », plus courte,
+   n'en a qu'une. */
 .pied__liste {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
   /* Pas d'espace entre les lignes : c'est le lien lui-même qui fait 44 px de
      haut, l'espace est donc déjà cliquable. */
-  gap: 0 var(--esp-m);
+  gap: 0 var(--esp-l);
 }
+.pied__liste--simple { grid-template-columns: 1fr; }
 
 .pied__liste a {
   display: inline-flex;
@@ -1958,6 +2489,38 @@ a.copier:hover { color: var(--encre); }
   color: var(--accent);
   border-bottom-color: var(--accent);
 }
+/* À la souris, on vise juste : les liens du pied n'ont pas besoin de 44 px de
+   haut, et la liste se resserre. Au doigt, ils les gardent. */
+@media (hover: hover) and (pointer: fine) {
+  .pied__liste a { min-height: 34px; }
+}
+
+/* La ligne de bas, sous un filet : le copyright, la ligne technique et le
+   retour en haut de page. Ses paragraphes héritent de sa petite taille.
+   « .pied__bas p » est à laisser APRÈS « .pied p » : même poids, c'est la
+   dernière règle qui gagne. */
+.pied__bas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-xs) var(--esp-m);
+  padding-top: var(--esp-s);
+  border-top: 1px solid var(--trait);
+  font-size: var(--t-mini);
+}
+.pied__bas p { margin: 0; }
+
+/* « Haut de page » : 44 px de haut, pour être facile à viser au doigt. */
+.pied__haut {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ardoise);
+  text-decoration: none;
+  font-size: var(--t-petit);
+}
+.pied__haut:hover { color: var(--accent); }
 
 
 /* ==========================================================================
@@ -2002,32 +2565,62 @@ a.copier:hover { color: var(--encre); }
   .domaine  { break-inside: avoid; margin-bottom: var(--esp-m); }
   .projets  { grid-template-columns: repeat(2, 1fr); }
 
-  /* L'accueil : seul le texte garde une largeur de lecture. Chiffres, projets
-     et sommaire prennent toute la largeur, au lieu de rester serrés à gauche.
+  /* L'accueil : seul le texte garde une largeur de lecture. Chiffres,
+     terminal, titres de bloc, projets et sommaire prennent toute la largeur,
+     au lieu de rester serrés à gauche.
      Les trois derniers projets restent l'un sous l'autre jusqu'à 900 px : à
      deux par rangée, le troisième se retrouverait seul. */
   .hero { max-width: none; }
   .hero > * { max-width: 46ch; }
   .hero > .chiffres,
+  .hero > .terminal,
+  .hero > .accueil-entete,
   .hero > .accueil-titre,
   .hero > .projets,
   .hero > .sommaire,
   .hero > .hero__reseau { max-width: none; }
-  .hero > .terminal { max-width: 46rem; }
   .hero > .projets { grid-template-columns: 1fr; }
   .certifs__liste { grid-template-columns: repeat(2, 1fr); }
-  .veille   { grid-template-columns: repeat(2, 1fr); }
+  /* Veille : autant de colonnes que la largeur en accepte (17rem au moins
+     chacune), et les cartes se partagent toute la rangée quel que soit leur
+     nombre. Avec un nombre de colonnes fixe, deux sujets sur une grille de
+     trois laissaient un tiers de la page vide. */
+  .veille   { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
   .contact  { flex-direction: row; flex-wrap: wrap; }
   .contact li { flex: 1 1 240px; }
 
-  .pied__interieur { display: flex; flex-wrap: wrap; gap: var(--esp-m); align-items: baseline; }
-  .pied__tech { flex-basis: 100%; margin-top: 0; }
+  /* Le pied de page passe en trois colonnes : la marque (un peu plus large,
+     pour sa phrase), le plan du site, « Me retrouver ». La ligne de bas
+     s'étend sous les trois. L'écart entre colonnes est plus grand que l'écart
+     entre rangées, qui reste celui de la section 19. */
+  .pied__interieur {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: var(--esp-xl);
+  }
+  .pied__bas { grid-column: 1 / -1; }
 }
 
 /* Entre 640 et 900 px (deux colonnes) : une vignette seule sur la dernière
    rangée prend toute la largeur, au lieu de rester orpheline dans un coin. */
 @media (min-width: 640px) and (max-width: 899.98px) {
   .sommaire > li:last-child:nth-child(2n + 1) { grid-column: 1 / -1; }
+
+  /* Les cartes projet de l'accueil : à ces largeurs il n'y en a qu'une par
+     rangée (voir plus haut). Empilée, la vignette prendrait la moitié de
+     l'écran : le schéma passe donc à gauche, sur 40 % de la carte, et le
+     texte à droite. Le cadre n'impose plus son format 16/10 : il prend la
+     hauteur de la carte, et l'image, à sa hauteur naturelle, y est centrée.
+     Le filet qui séparait la vignette du texte passe du bas à la droite. */
+  .hero > .projets .projet { flex-direction: row; }
+  .hero > .projets .projet__visuel {
+    flex: 0 0 40%;
+    display: flex;
+    align-items: center;
+    aspect-ratio: auto;
+    border-bottom: 0;
+    border-right: 1px solid var(--trait);
+  }
+  .hero > .projets .projet__visuel img { height: auto; }
 }
 
 /* --- À partir de 900 px : le menu se déplie, le burger disparaît ---------- */
@@ -2055,16 +2648,27 @@ a.copier:hover { color: var(--encre); }
     border-bottom: none;
     font-size: var(--t-petit);
   }
+  .nav__liste a:hover { color: var(--accent); }
 
-  /* Le trait sous l'entrée active reprend le dégradé du Fil. */
-  .nav__liste a[aria-current]::after {
+  /* Le trait au dégradé du Fil existe sous TOUTES les entrées. Au repos il
+     est replié (scaleX(0) : une largeur nulle, donc invisible) ; il se déplie
+     depuis la gauche au survol et au focus clavier, et reste déplié sous la
+     page courante. On anime « transform » et non « width » : la mise en page
+     n'est pas recalculée à chaque image, le mouvement reste fluide. */
+  .nav__liste a::after {
     content: "";
     position: absolute;
     left: 0; right: 0; bottom: -2px;
     height: 2px;
     border-radius: 2px;
-    background: linear-gradient(90deg, var(--fil-1), var(--fil-2), var(--fil-3));
+    background: var(--degrade-fil);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform .24s var(--courbe);
   }
+  .nav__liste a:hover::after,
+  .nav__liste a:focus-visible::after,
+  .nav__liste a[aria-current]::after { transform: scaleX(1); }
 
   .theme { margin-top: 0; }
 
@@ -2105,8 +2709,12 @@ a.copier:hover { color: var(--encre); }
 
   /* Les blocs « pleine largeur » de l'accueil passent sous les deux colonnes.
      Le sélecteur à deux classes l'emporte sur « .hero > * », y compris sur sa
-     reprise à 1200 px plus bas, qui resserrait la bande de chiffres. */
+     reprise à 1200 px plus bas, qui resserrait la bande de chiffres.
+     (Chiffres et terminal quittent cette pleine largeur à 1100 px : voir plus
+     bas.) */
   .hero > .chiffres,
+  .hero > .terminal,
+  .hero > .accueil-entete,
   .hero > .accueil-titre,
   .hero > .projets,
   .hero > .sommaire { grid-column: 1 / -1; max-width: none; }
@@ -2148,7 +2756,6 @@ a.copier:hover { color: var(--encre); }
   .sommaire > li:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
   .domaines { columns: 3; }
   .projets  { grid-template-columns: repeat(3, 1fr); }
-  .veille   { grid-template-columns: repeat(3, 1fr); }
   .certifs__liste { grid-template-columns: repeat(3, 1fr); }
 }
 
@@ -2159,6 +2766,51 @@ a.copier:hover { color: var(--encre); }
    flottaison. On la réduit, sans toucher aux écrans normaux. */
 @media (min-width: 900px) and (max-height: 780px) {
   .hero { padding-top: var(--esp-l); }
+}
+
+
+/* --- À partir de 1100 px : le terminal à gauche, les chiffres à droite -----
+   L'écran est assez large pour que ces deux blocs se partagent une rangée de
+   la grille de l'accueil au lieu d'en occuper chacun une : le terminal sous
+   le texte (colonne 1), les chiffres sous le portrait (colonne 2). C'est la
+   rangée 7 : les six premières sont celles du texte, que longe le portrait.
+   À laisser APRÈS le bloc « 900 px », qui range ces deux blocs en pleine
+   largeur : même poids, c'est la dernière règle qui gagne. */
+@media (min-width: 1100px) {
+  /* Le terminal prend la marge haute des chiffres (--esp-xl) : les deux blocs
+     démarrent à la même hauteur. Il devient une colonne flex, pour que son
+     corps puisse occuper toute la hauteur qui reste sous la barre de titre. */
+  .hero > .terminal {
+    grid-column: 1;
+    grid-row: 7;
+    margin-top: var(--esp-xl);
+    display: flex;
+    flex-direction: column;
+  }
+  /* Le corps remplit la hauteur de la rangée ; sa base (11.5rem) ne dépend pas
+     du texte tapé, donc la rangée ne bouge pas pendant que le terminal écrit.
+     Animations coupées (terminal--statique, voir section 21 quater) : sa base
+     redevient la hauteur de son contenu, avec le même minimum. */
+  .hero > .terminal .terminal__corps { flex: 1 1 11.5rem; height: auto; min-height: 0; }
+  .hero > .terminal.terminal--statique .terminal__corps { flex-basis: auto; min-height: 11.5rem; }
+
+  /* Les chiffres s'étirent sur toute la hauteur de la rangée (celle du
+     terminal), et leurs lignes se la partagent à parts égales, quel que soit
+     leur nombre. */
+  .hero > .chiffres {
+    grid-column: 2;
+    grid-row: 7;
+    align-self: stretch;
+    /* La colonne 2 est « auto » : elle prend la largeur de son contenu le plus
+       large. width: 0 retire les chiffres de ce calcul (la colonne garde la
+       largeur du portrait) ; min-width: 100% leur fait ensuite remplir la
+       colonne. */
+    width: 0;
+    min-width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .hero > .chiffres .chiffre { flex: 1; }
 }
 
 
@@ -2328,7 +2980,9 @@ main    { view-transition-name: contenu; }
 
 /* Le bouton s'enfonce quand on appuie : le clic est pris en compte, on le
    sent. Placé APRÈS toutes les règles :hover, sinon celles-ci l'emporteraient
-   (même poids, la dernière écrite gagne). */
+   (même poids, la dernière écrite gagne). C'est voulu aussi pour l'ombre : le
+   bouton plein survolé perd la sienne le temps de l'appui, puisqu'un bouton
+   enfoncé ne flotte plus au-dessus de la page. */
 .bouton:active {
   transform: translateY(1px) scale(.98);
   box-shadow: none;
@@ -2359,7 +3013,6 @@ main    { view-transition-name: contenu; }
   /* « auto » : sans placement dans la grille, le canvas prend toute la boîte de
      l'accueil. Avec « .hero > * », il serait cantonné à la première colonne. */
   .hero > .hero__reseau { grid-column: auto; grid-row: auto; max-width: none; }
-  .hero > .terminal { grid-column: 1 / -1; max-width: 46rem; }
 }
 
 /* Le terminal reste sombre dans les deux thèmes, comme un vrai terminal. */
@@ -2387,8 +3040,19 @@ main    { view-transition-name: contenu; }
 .terminal__point:nth-child(3) { background: #F2B441; }
 .terminal__titre { margin-left: auto; font-size: var(--t-mini); color: #9DB3BC; }
 
-/* Hauteur réservée à trois entrées : le terminal ne fait pas sauter la page. */
-.terminal__corps { padding: 12px 14px; min-height: 11.5rem; }
+/* Le corps a une hauteur FIXE, celle de trois entrées. Avec une hauteur
+   minimale, la boîte grandissait et rétrécissait à chaque ligne tapée : tout
+   le reste de la page sautait toutes les quatre secondes. app.js retire donc
+   les entrées les plus anciennes quand le texte ne tient plus (voir
+   faireDefiler), et overflow: hidden coupe ce qui dépasserait malgré tout.
+   (À partir de 1100 px, la hauteur vient de la grille de l'accueil : voir
+   section 21.) */
+.terminal__corps { padding: 12px 14px; height: 11.5rem; overflow: hidden; }
+/* Animations coupées (prefers-reduced-motion) : app.js affiche les extraits
+   d'un coup, sans défilement, et pose la classe terminal--statique. La boîte
+   prend alors la hauteur de son contenu, sans jamais descendre sous celle
+   des trois entrées. */
+.terminal--statique .terminal__corps { height: auto; min-height: 11.5rem; overflow: visible; }
 .terminal__entree { margin-bottom: 10px; }
 .terminal__invite { color: #3FD0C4; margin-right: .6em; }
 .terminal__sortie { color: #EAF2F4; padding-left: 1.9em; }
@@ -2511,7 +3175,32 @@ body {
     transition-duration: .001ms !important;
   }
 
-  .projet:hover, .contact a:hover, .bouton:hover { transform: none; }
+  /* La règle universelle ci-dessus rend toutes les transitions instantanées :
+     le trait du menu ne se déplie plus, il apparaît d'un coup, comme l'ombre
+     de l'en-tête. Mais elle ne supprime pas les DÉPLACEMENTS du survol, du
+     focus clavier et de l'appui : devenus instantanés, ce seraient des
+     sursauts. Ils sont donc retirés un par un, ci-dessous ; les changements
+     de couleur, de bordure et d'ombre restent, eux, pour montrer l'état.
+     (Le terminal, lui, est figé par app.js : classe terminal--statique.) */
+
+  /* Les cartes (projets, vignettes de l'accueil, projets voisins) ne se
+     soulèvent plus, à la souris comme au clavier ; les boutons non plus, et
+     ils ne s'enfoncent plus à l'appui. */
+  .projet:hover, .projet:focus-visible,
+  .vignette:hover, .vignette:focus-visible,
+  .voisin:hover,
+  .bouton:hover, .bouton:active { transform: none; }
+
+  /* Dans une carte projet, la vignette ne grossit plus et la flèche ne glisse
+     plus ; sur le schéma, la pastille « Agrandir » apparaît sur place. */
+  .projet:hover .projet__visuel img,
+  .projet:focus-visible .projet__visuel img,
+  .projet:hover .projet__fleche,
+  .projet-figure__loupe { transform: none; }
+
+  /* La flèche d'une vignette de l'accueil ne glisse plus non plus. Elle garde
+     translateY(-50%) : c'est ce qui la centre en hauteur, pas un mouvement. */
+  .vignette:hover .vignette__fleche { transform: translateY(-50%); }
 
   /* Les transitions de page ont leurs propres pseudo-éléments : la règle
      universelle * ci-dessus ne les atteint pas, il faut les viser à part.
@@ -2526,11 +3215,30 @@ body {
 
 /* Impression : on enlève tout ce qui ne sert à rien sur papier. */
 @media print {
+  /* La navigation (menu, retour à la liste, sommaires de page, « Haut de
+     page ») et l'agrandissement du schéma (son bouton, sa fenêtre) : rien de
+     tout cela ne se clique sur une feuille. */
   .entete, .fil, .theme, .evitement, .projet__appel, .projet-navigation,
-  .pied__plan { display: none !important; }
+  .pied__plan, .pied__haut, .ariane, .accueil-titre__lien, .certifs-sommaire,
+  .projet-figure__bouton, .visionneuse { display: none !important; }
+  /* Sans le plan du site, son titre resterait seul : c'est toute sa colonne
+     qui s'en va. Règle écrite à part : un navigateur qui ne connaît pas
+     :has() ignorerait sinon la liste entière. */
+  .pied__colonne:has(.pied__plan) { display: none !important; }
   /* Un bloc pas encore « atteint » resterait invisible sur le papier. */
   .a-reveler { opacity: 1 !important; }
   body { background: #FFFFFF; color: #000000; }
+  /* Pas d'ombre sous les cartes, pas de vignette atténuée (mode nuit) : les
+     deux jetons sont neutralisés. Deux sélecteurs, parce que le mode nuit
+     (section 02) les définit avec un sélecteur plus lourd que « :root » seul :
+     il faut le même poids pour l'emporter. */
+  :root, :root:not([data-theme="jour"]) { --ombre-carte: none; --filtre-visuel: none; }
+  /* Les liserés au dégradé du Fil sont des bandes du FOND, sous une bordure
+     transparente (section 16 bis). Or un navigateur n'imprime pas les fonds,
+     sauf réglage contraire : il resterait un cadre ouvert d'un côté. Sur
+     papier, ces blocs reprennent un filet uni sur leurs quatre côtés. */
+  .compteur, .sujet, .direct, .formulaire, .projets__vide,
+  .projet-lateral .etape--document { background-image: none; border-color: var(--trait); }
   .page { padding-left: 0; }
   .section { padding: 1rem 0; page-break-inside: avoid; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; }
