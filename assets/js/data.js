@@ -445,9 +445,18 @@ const PROJETS = [
     /* Le document est la piece maitresse de ce projet : il prouve, captures
        a l'appui, ce que les lignes ci-dessus affirment.
        Laisse ce bloc absent pour un projet sans document a telecharger. */
-    /* L'image affichee tout en haut de la page du projet. */
+    /* L'image affichee tout en haut de la page du projet.
+         fichier  → le schema complet, ouvert en grand au clic
+         vignette → sa version reduite (720 x 450), montree sur la carte du
+                    projet. Facultatif : sans elle, la carte affiche le schema
+                    complet, simplement plus lourd a charger.
+         largeur, hauteur → les dimensions du schema complet, en pixels.
+                    Facultatif : elles reservent la place de l'image pendant
+                    son chargement, pour que le texte ne saute pas. */
     illustration: {
       fichier: "assets/img/schema-tp1-infrastructure.png",
+      vignette: "assets/img/vignette-tp1.jpg",
+      largeur: 924, hauteur: 683,
       alt: "Schéma de l'infrastructure : deux postes clients, Poste0 virtuel et Poste1 physique sous Windows 10 Pro, reliés par un switch au serveur srvad qui assure DNS ville-abymes.fr, Active Directory, contrôleur de domaine, DHCP et GPO, sur le réseau 192.168.X.0/24.",
       legende: "Architecture demandée par l'énoncé. Le serveur a été réalisé sous Windows Server 2025 : l'écart est détaillé dans la documentation (section 3.4)."
     },
@@ -507,6 +516,8 @@ const PROJETS = [
 
     illustration: {
       fichier: "assets/img/schema-tp6-infrastructure.png",
+      vignette: "assets/img/vignette-tp6.jpg",
+      largeur: 1190, hauteur: 693,
       alt: "Schéma de l'infrastructure : un routeur-passerelle relié à Internet, un switch qui relie un poste 1 Windows 10/11 Pro, un poste 2 Linux Debian 12 et le serveur Linux Debian nommé srvlinux, sur le réseau 192.168.X.0/24, qui héberge Apache 2 pour le domaine jardinsainteloi.com.",
       legende: "Architecture demandée par l'énoncé. Le poste Windows est facultatif : les tests ont été menés depuis le poste Linux. Les écarts avec l'énoncé (Debian 13, VMware) sont détaillés dans la documentation, section 3.1."
     },
@@ -560,6 +571,8 @@ const PROJETS = [
 
     illustration: {
       fichier: "assets/img/schema-tp3-infrastructure.png",
+      vignette: "assets/img/vignette-tp3.jpg",
+      largeur: 1267, hauteur: 728,
       alt: "Schéma de l'infrastructure : deux postes clients, poste0 virtuel et poste1 physique, reliés par un switch réseau interne LAN à deux serveurs web srvweb1 et srvweb2 réunis en cluster actif/passif, qui partagent une adresse IP virtuelle 192.168.X.4.",
       legende: "Architecture demandée par l'énoncé (Debian 12 prévu, Debian 13 utilisé). Les écarts sont détaillés dans la documentation, section 3.1."
     },
@@ -613,6 +626,8 @@ const PROJETS = [
 
     illustration: {
       fichier: "assets/img/schema-tp4-infrastructure.png",
+      vignette: "assets/img/vignette-tp4.jpg",
+      largeur: 1267, hauteur: 742,
       alt: "Schéma de l'infrastructure : deux postes clients reliés par un switch LAN au serveur srvhaproxy, lui-même relié par un second switch, le réseau HA, à deux serveurs web srvweb1 et srvweb2 en cluster actif/actif, avec leurs adresses IP.",
       legende: "Architecture demandée par l'énoncé (Debian 12 prévu, Debian 13 utilisé). Les écarts sont détaillés dans la documentation, section 3.1."
     },
@@ -670,6 +685,8 @@ const PROJETS = [
 
     illustration: {
       fichier: "assets/img/schema-tp2-infrastructure.png",
+      vignette: "assets/img/vignette-tp2.jpg",
+      largeur: 2800, hauteur: 1920,
       alt: "Schéma de l'infrastructure : Internet est relié à une passerelle par défaut 192.168.60.1, elle-même reliée à un commutateur virtuel VMware (segment LAN TP2, réseau 192.168.60.0/24, domaine DNS ville-abymes.fr). Ce commutateur relie poste0 sous Windows 11 (adresse en DHCP), srvad sous Windows Server 2025 (192.168.60.2, AD DS, DNS, DHCP, GPO, Cygwin avec ssh, rsync et cron), srvnas sous TrueNAS CORE 13.0-U5.3 (192.168.60.3, pools RAID 1 et RAID 5, SMB v3 et SSH) et srvweb sous Debian avec Apache 2.4.69 (192.168.60.4). srvad et srvweb sauvegardent vers srvnas par SSH et rsync sur TCP 22 ; poste0 accède à srvnas en SMB (TCP 445) et par l'interface web (TCP 80/443). srvnagios (192.168.60.5) figure en pointillés : prévu au Document 2, hors périmètre du TP.",
       legende: "Schéma du rapport (figure 1). Les écarts avec l'énoncé (noms de disques, systèmes, mémoire) sont détaillés dans la documentation, section 3.2."
     },
@@ -726,6 +743,8 @@ const PROJETS = [
 
     illustration: {
       fichier: "assets/img/schema-tp7-infrastructure.png",
+      vignette: "assets/img/vignette-tp7.jpg",
+      largeur: 2800, hauteur: 1660,
       alt: "Schéma de la maquette : le poste client Windows 11 (Wireshark 4.4.9, carte Ethernet1, 192.168.60.50) est relié par le segment LAN VMware 192.168.60.0/24 au serveur SRVWEB1 sous Debian 13 (carte ens37 en 192.168.60.14, Apache 2 sur les ports 80 et 443, BIND 9 sur le port 53, SSH sur le port 22). La carte ens33 du serveur, en DHCP (192.168.223.164), mène au réseau NAT de VMware et à Internet. Un encadré rappelle les flux : HTTP sur le port 80, lisible en clair ; HTTPS sur le port 443, chiffré en TLS 1.3 ; DNS sur le port 53 ; SSH sur le port 22 pour l'administration.",
       legende: "Schéma de la figure 1 du rapport (plan d'adressage et matrice de flux, sections 3.2 et 3.3). Les écarts avec l'énoncé (maquette entièrement virtuelle, Debian 13, nom d'hôte SRVWEB1) sont détaillés dans la documentation, section 3.1."
     },
@@ -783,6 +802,8 @@ const PROJETS = [
 
     illustration: {
       fichier: "assets/img/schema-tp8-infrastructure.png",
+      vignette: "assets/img/vignette-tp8.jpg",
+      largeur: 2800, hauteur: 1760,
       alt: "Schéma de la maquette : le serveur de supervision SRVNAGIOS (Debian Trixie 13, 192.168.60.5, Nagios Core 4.5.11, Nagios Plugins 2.4.12 et interface web Apache 2) et le serveur supervisé SRVAD (Windows Server avec Active Directory et DNS, 192.168.60.2, NSClient++ 0.5.2.41, pare-feu limité à SRVNAGIOS, mot de passe exigé) sont reliés par le segment LAN 192.168.60.0/24, de passerelle 192.168.60.1. Trois flux partent de SRVNAGIOS vers SRVAD : la sonde check_nt sur le port TCP 12489, un ping ICMP qui donne l'état UP, et NRPE sur le port 5666, activé mais non utilisé. Un poste d'administration ouvre l'interface web de SRVNAGIOS sur le port 80. Chaque machine a une carte NAT pour l'accès à Internet. Un encadré liste les quatre services supervisés et leurs seuils : temps de fonctionnement sans seuil, charge CPU et mémoire vive à 80 et 90 %, disque C: à 85 et 90 %.",
       legende: "Schéma de la figure 1 du rapport (plan d'adressage, matrice de flux et services supervisés, sections 3.3, 3.4 et 4.5). Le périmètre se limite à SRVAD : le serveur SRVWEB cité dans l'énoncé n'est pas supervisé. Les écarts avec l'énoncé sont détaillés dans la documentation, section 3.1."
     },
@@ -840,6 +861,8 @@ const PROJETS = [
 
     illustration: {
       fichier: "assets/img/schema-tp8bis-infrastructure.png",
+      vignette: "assets/img/vignette-tp8bis.jpg",
+      largeur: 2800, hauteur: 1840,
       alt: "Schéma réseau du TP n°8 Bis : deux réseaux, le réseau NAT VMware 192.168.189.0/24 relié à Internet pour les téléchargements, et le segment LAN VMware 192.168.60.0/24, réseau de supervision. SRVNAGIOS (Nagios Core 4.5.11 et NRPE 4.1.0, Debian 13) a les adresses 192.168.189.128 sur ens33 et 192.168.60.5 sur ens37. SRVWEB (Apache 2 et agent NRPE 4.1.0, Debian 13) a les adresses 192.168.189.129 sur ens33 et 192.168.60.4 sur ens37. Trois flux partent de SRVNAGIOS vers SRVWEB : NRPE sur TCP 5666 (flèche rouge), ping ICMP pour l'état UP (flèche bleue) et HTTP sur TCP 80 pour le service HTTP (flèche grise). Le client Windows 11 (192.168.60.50, navigateur Edge) ouvre l'interface web de SRVNAGIOS en HTTP 80. SRVAD (192.168.60.2) est figuré en pointillés : hors TP, non joignable. Un encadré liste les sept services supervisés de SRVWEB et leurs seuils : utilisateurs (warning à 2, critical à 3), disque (20 % et 10 % d'espace libre), uptime (5 et 1 minutes), charge CPU et mémoire (80 et 90 %), processus Apache2 (critical si aucun) et service HTTP sans seuil.",
       legende: "Schéma d'après le rapport (plan d'adressage, matrice de flux et services supervisés, sections 3.2 à 3.4 et 4.5). Le périmètre se limite à SRVWEB : SRVAD figure en pointillés car il est hors du TP."
     },

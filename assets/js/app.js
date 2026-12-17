@@ -219,14 +219,46 @@
     document.body.insertBefore(evitement, document.body.firstChild);
   }
 
+  /* L'en-tête reste collé en haut de l'écran. Dès que la page a défilé, il
+     reçoit une ombre : on voit qu'il passe AU-DESSUS du contenu. */
+  function preparerEntete() {
+    var entete = document.querySelector(".entete");
+    if (!entete) { return; }
+
+    function mettreAJour() {
+      entete.classList.toggle("entete--decollee", window.pageYOffset > 8);
+    }
+    window.addEventListener("scroll", mettreAJour, { passive: true });
+    mettreAJour();
+  }
+
+  /* Le pied de page, en trois blocs et une ligne de bas :
+       1. qui je suis (la marque et une phrase) ;
+       2. le plan du site ;
+       3. où me retrouver (profils, contact, CV) ;
+       puis l'année, la phrase technique et un retour en haut de page. */
   function construirePiedDePage() {
     var pied = creer("footer", "pied");
     var interieur = creer("div", "pied__interieur");
 
-    interieur.appendChild(creer("p", null,
-      IDENTITE.prenom + " " + IDENTITE.nom + " — " + new Date().getFullYear()));
+    /* --- 1. La marque, comme dans l'en-tête, et une phrase de présentation --- */
+    var blocMarque = creer("div", "pied__marque");
+    var marque = creer("a", "marque");
+    marque.href = "index.html";
+    var initiales = creer("span", "marque__initiales",
+                          IDENTITE.prenom.charAt(0) + IDENTITE.nom.charAt(0));
+    initiales.setAttribute("aria-hidden", "true");
+    marque.appendChild(initiales);
+    marque.appendChild(creer("span", "marque__nom", IDENTITE.prenom + " " + IDENTITE.nom));
+    blocMarque.appendChild(marque);
+    blocMarque.appendChild(creer("p", "pied__role",
+      IDENTITE.posteVise + " — " + IDENTITE.statut + ", " + IDENTITE.etablissement + "."));
+    interieur.appendChild(blocMarque);
 
-    /* Un rappel de toutes les pages, pour ne jamais être coincé en bas. */
+    /* --- 2. Un rappel de toutes les pages, pour ne jamais être coincé en bas --- */
+    var blocPlan = creer("div", "pied__colonne");
+    blocPlan.appendChild(creer("p", "pied__titre", "Plan du site"));
+
     var plan = creer("nav", "pied__plan");
     plan.setAttribute("aria-label", "Plan du site");
     var liste = creer("ul", "pied__liste");
@@ -252,11 +284,54 @@
     liste.appendChild(ml);
 
     plan.appendChild(liste);
-    interieur.appendChild(plan);
+    blocPlan.appendChild(plan);
+    interieur.appendChild(blocPlan);
 
-    interieur.appendChild(creer("p", "pied__tech",
+    /* --- 3. Où me retrouver. Une ligne n'apparaît que si son adresse est
+           renseignée dans data.js : jamais de lien vide. --- */
+    var blocLiens = creer("nav", "pied__colonne");
+    blocLiens.setAttribute("aria-label", "Profils et contact");
+    blocLiens.appendChild(creer("p", "pied__titre", "Me retrouver"));
+
+    var liens = creer("ul", "pied__liste pied__liste--simple");
+    [
+      { nom: "LinkedIn", url: IDENTITE.linkedin, externe: true },
+      { nom: "Credly", url: IDENTITE.credly, externe: true },
+      { nom: "GitHub", url: IDENTITE.github, externe: true },
+      { nom: "Me contacter", url: "contact.html" },
+      { nom: "Mon CV (PDF" + (IDENTITE.cvPoids ? ", " + IDENTITE.cvPoids : "") + ")",
+        url: IDENTITE.cvFichier, telecharger: true }
+    ].forEach(function (l) {
+      if (!l.url) { return; }
+      var item = creer("li");
+      /* La petite flèche ↗ signale un site extérieur ; le lecteur d'écran,
+         lui, l'entend en toutes lettres. */
+      var lien = creer("a", null, l.nom + (l.externe ? " ↗" : ""));
+      lien.href = l.url;
+      if (l.externe) {
+        lien.target = "_blank";
+        lien.rel = "noopener noreferrer";
+        lien.setAttribute("aria-label", l.nom + " (nouvel onglet)");
+      }
+      if (l.telecharger) { lien.setAttribute("download", ""); }
+      item.appendChild(lien);
+      liens.appendChild(item);
+    });
+    blocLiens.appendChild(liens);
+    interieur.appendChild(blocLiens);
+
+    /* --- La ligne du bas --- */
+    var bas = creer("div", "pied__bas");
+    bas.appendChild(creer("p", null,
+      "© " + new Date().getFullYear() + " " + IDENTITE.prenom + " " + IDENTITE.nom));
+    bas.appendChild(creer("p", "pied__tech",
       "Site fait à la main en HTML, CSS et JavaScript. Aucune bibliothèque, " +
       "aucun traceur, aucune requête vers un autre domaine."));
+    var haut = creer("a", "pied__haut", "Haut de page ↑");
+    haut.href = "#contenu";
+    haut.setAttribute("aria-label", "Haut de page");   /* sans la flèche */
+    bas.appendChild(haut);
+    interieur.appendChild(bas);
 
     pied.appendChild(interieur);
     document.body.appendChild(pied);
@@ -436,13 +511,51 @@
     repere:  "Repéré"
   };
 
+  /* Le sommaire d'une page longue (Compétences, Certifications) : une pastille
+     par partie, avec le nombre d'éléments qu'elle contient. Un clic y mène.
+     « parties » est une liste de { nom, nombre, ancre }. */
+  function sommaireDePage(label, parties) {
+    var saut = creer("nav", "certifs-sommaire");
+    saut.setAttribute("aria-label", label);
+
+    var entrees = creer("ul", "certifs-sommaire__liste");
+    parties.forEach(function (partie) {
+      var entree = creer("li");
+      var lien = creer("a", "certifs-sommaire__lien", partie.nom);
+      lien.href = "#" + partie.ancre;
+      lien.setAttribute("aria-label", partie.nom + " : " + partie.nombre);
+      lien.appendChild(creer("span", "certifs-sommaire__nombre", String(partie.nombre)));
+      entree.appendChild(lien);
+      entrees.appendChild(entree);
+    });
+    saut.appendChild(entrees);
+    return saut;
+  }
+
   function construireCompetences() {
     var c = el("domaines");
     if (!c) { return; }
 
-    remplir(c, COMPETENCES.map(function (domaine) {
+    /* Le sommaire de la page : huit domaines, c'est long à faire défiler sur
+       un téléphone. Il annonce aussi combien de compétences compte chacun. */
+    c.parentNode.insertBefore(sommaireDePage("Aller à un domaine",
+      COMPETENCES.map(function (domaine, i) {
+        return { nom: domaine.domaine, nombre: domaine.items.length, ancre: "domaine-" + (i + 1) };
+      })), c);
+
+    remplir(c, COMPETENCES.map(function (domaine, i) {
       var carte = creer("article", "domaine");
-      carte.appendChild(creer("h2", "domaine__titre", domaine.domaine));
+      carte.id = "domaine-" + (i + 1);
+
+      /* Le titre du domaine, et à droite le nombre de lignes qu'il contient.
+         Ce nombre est décoratif pour un lecteur d'écran : la liste qui suit
+         annonce déjà elle-même combien elle a d'éléments. */
+      var titre = creer("h2", "domaine__titre");
+      titre.appendChild(creer("span", null, domaine.domaine));
+      var compte = creer("span", "domaine__compte", String(domaine.items.length));
+      compte.setAttribute("aria-hidden", "true");
+      titre.appendChild(compte);
+      carte.appendChild(titre);
 
       var liste = creer("ul", "domaine__liste");
 
@@ -504,6 +617,11 @@
       lien.href = "competences.html";
       vide.appendChild(lien);
 
+      /* Sur l'accueil, le lien « Tous les projets » ne mènerait qu'à ce même
+         message : on l'enlève. */
+      var sansObjet = el("lien-projets");
+      if (sansObjet) { sansObjet.remove(); }
+
       remplir(c, [vide]);
       return;
     }
@@ -514,6 +632,15 @@
     var max = parseInt(c.getAttribute("data-max"), 10);
     var liste = max ? PROJETS.slice(-max).reverse() : PROJETS;
 
+    /* Sur l'accueil, le lien « Tous les projets » annonce combien il y en a. */
+    var tous = el("lien-projets");
+    if (tous) {
+      tous.textContent = "Tous les projets (" + PROJETS.length + ")";
+      var versTous = creer("span", null, " →");
+      versTous.setAttribute("aria-hidden", "true");
+      tous.appendChild(versTous);
+    }
+
     remplir(c, liste.map(function (projet) {
       var item = creer("li");
 
@@ -522,20 +649,54 @@
       var carte = creer("a", "projet");
       carte.href = fichierProjet(projet);
 
-      carte.appendChild(creer("span", "projet__periode", projet.periode));
-      carte.appendChild(creer(max ? "h3" : "h2", "projet__titre", projet.titre));
-      carte.appendChild(creer("span", "projet__sous-titre", projet.sousTitre));
-      carte.appendChild(creer("span", "projet__resume", extrait(projet.probleme, 160)));
+      /* Le schéma du projet, en vignette : on voit ce qui a été monté avant
+         même de lire. L'image est décorative ICI (alt vide) : le titre de la
+         carte dit déjà de quoi il s'agit, et le schéma complet, avec sa
+         description, se trouve sur la page du projet. */
+      var illustration = projet.illustration;
+      if (illustration && (illustration.vignette || illustration.fichier)) {
+        var visuel = creer("span", "projet__visuel");
+        var img = document.createElement("img");
+        img.src = illustration.vignette || illustration.fichier;
+        img.alt = "";
+        if (illustration.vignette) {
+          img.width = 720; img.height = 450;
+        } else if (illustration.largeur && illustration.hauteur) {
+          img.width = illustration.largeur; img.height = illustration.hauteur;
+        }
+        img.loading = "lazy";
+        img.decoding = "async";
+        visuel.appendChild(img);
+        carte.appendChild(visuel);
+      }
 
+      var corps = creer("span", "projet__corps");
+      corps.appendChild(creer("span", "projet__periode", projet.periode));
+      corps.appendChild(creer(max ? "h3" : "h2", "projet__titre", projet.titre));
+      corps.appendChild(creer("span", "projet__sous-titre", projet.sousTitre));
+      corps.appendChild(creer("span", "projet__resume", extrait(projet.probleme, 160)));
+
+      /* Les étiquettes, et à la fin un « +N » masqué au départ : il n'apparaît
+         que s'il faut en replier (voir ajusterTags). */
       var tags = creer("ul", "projet__tags");
       (projet.tags || []).forEach(function (t) { tags.appendChild(creer("li", "tag", t)); });
-      carte.appendChild(tags);
+      var plus = creer("li", "tag tag--plus");
+      var signe = creer("span", null, "+0");
+      signe.setAttribute("aria-hidden", "true");
+      plus.appendChild(signe);
+      plus.appendChild(creer("span", "visuellement-cache", ""));
+      plus.hidden = true;
+      tags.appendChild(plus);
+      corps.appendChild(tags);
+
+      /* Le pied de la carte : la documentation et l'appel à lire la suite. */
+      var pied = creer("span", "projet__pied");
 
       /* Un projet accompagne de sa documentation : on le dit des la carte,
          c'est l'argument le plus fort et il ne doit pas rester cache dans
          la page de detail. */
       if (projet.document && projet.document.fichier) {
-        carte.appendChild(creer("span", "projet__doc",
+        pied.appendChild(creer("span", "projet__doc",
           "Documentation technique — " + projet.document.pages + " pages"));
       }
 
@@ -543,11 +704,89 @@
       var fleche = creer("span", "projet__fleche", " →");
       fleche.setAttribute("aria-hidden", "true");
       appel.appendChild(fleche);
-      carte.appendChild(appel);
+      pied.appendChild(appel);
+      corps.appendChild(pied);
 
+      carte.appendChild(corps);
       item.appendChild(carte);
       return item;
     }));
+
+    preparerTags(c);
+  }
+
+  /* LES ÉTIQUETTES D'UNE CARTE TIENNENT SUR DEUX RANGÉES.
+     Un projet peut avoir dix outils : affichés tous, ils feraient des cartes
+     de hauteurs très différentes. Celles qui dépassent la deuxième rangée
+     sont donc repliées dans un « +N » ; la liste complète reste sur la page
+     du projet.
+     On ne peut pas décider d'avance combien en garder : cela dépend de la
+     largeur de la carte et de la longueur de chaque mot. On mesure donc sur
+     quelle rangée tombe chaque étiquette, et on en retire depuis la fin tant
+     que le « +N » n'est pas remonté sur la deuxième rangée. */
+  function ajusterTags(liste) {
+    var plus = liste.querySelector(".tag--plus");
+    if (!plus) { return; }
+
+    var tags = [].filter.call(liste.children, function (t) { return t !== plus; });
+    tags.forEach(function (t) { t.hidden = false; });
+    plus.hidden = true;
+    if (tags.length < 2) { return; }
+
+    /* LA HAUTEUR SE MESURE DEPUIS LE HAUT DE LA LISTE, PAS DE LA CARTE.
+       La liste est calée en bas de la carte : dès qu'on lui retire une
+       rangée, elle descend. Mesurées depuis la carte, les étiquettes
+       sembleraient donc ne jamais remonter, et on en replierait beaucoup
+       trop (une seule étiquette suivie de « +5 »). */
+    function hautDans(element) {
+      return element.getBoundingClientRect().top - liste.getBoundingClientRect().top;
+    }
+
+    /* Le haut de chaque rangée, à 1 px près (ce sont des nombres à virgule) ;
+       s'il n'y a pas de troisième rangée, tout tient. */
+    var rangees = [];
+    tags.forEach(function (t) {
+      var h = hautDans(t);
+      if (!rangees.length || h > rangees[rangees.length - 1] + 1) { rangees.push(h); }
+    });
+    if (rangees.length <= 2) { return; }
+    var troisieme = rangees[2] - 1;
+
+    plus.hidden = false;
+    var replies = 0;
+    for (var i = tags.length - 1; i > 0 && hautDans(plus) >= troisieme; i--) {
+      tags[i].hidden = true;
+      replies++;
+      plus.firstChild.textContent = "+" + replies;
+      /* Pour le lecteur d'écran, des mots plutôt qu'un signe. */
+      plus.lastChild.textContent = "et " + replies + (replies > 1 ? " autres" : " autre");
+    }
+  }
+
+  function preparerTags(conteneur) {
+    var listes = [].slice.call(conteneur.querySelectorAll(".projet__tags"));
+    if (!listes.length) { return; }
+
+    function toutAjuster() { listes.forEach(ajusterTags); }
+    toutAjuster();
+
+    /* À refaire quand la largeur des cartes change (fenêtre redimensionnée,
+       téléphone tourné)... */
+    if ("ResizeObserver" in window) {
+      var largeur = 0;
+      new ResizeObserver(function (entrees) {
+        var l = Math.round(entrees[0].contentRect.width);
+        if (l === largeur) { return; }   /* seule la hauteur a changé : rien à refaire */
+        largeur = l;
+        window.requestAnimationFrame(toutAjuster);
+      }).observe(conteneur);
+    } else {
+      window.addEventListener("resize", toutAjuster);
+    }
+
+    /* ... et quand la police du site arrive : elle n'a pas la même largeur que
+       la police de secours avec laquelle la première mesure a pu être faite. */
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(toutAjuster); }
   }
 
   /* --- Compteurs calculés ---------------------------------------------------
@@ -645,13 +884,31 @@
   }
 
   /* --- Parcours ---------------------------------------------------------- */
+
+  /* Le nom affiché pour chaque valeur du champ "type" de la liste PARCOURS.
+     La couleur de la pastille ne suffit pas : le mot est toujours écrit. */
+  var NOMS_TYPES = {
+    formation:     "Formation",
+    stage:         "Stage",
+    certification: "Certification"
+  };
+
   function construireParcours() {
     var c = el("frise");
     if (!c) { return; }
 
     remplir(c, PARCOURS.map(function (etape) {
       var item = creer("li", "etape-frise");
-      item.appendChild(creer("p", "etape-frise__periode", etape.periode));
+
+      /* La période, suivie d'une pastille qui dit de quoi il s'agit. Un type
+         inconnu (faute de frappe dans data.js) n'affiche simplement rien. */
+      var periode = creer("p", "etape-frise__periode");
+      periode.appendChild(creer("span", null, etape.periode));
+      if (NOMS_TYPES[etape.type]) {
+        periode.appendChild(creer("span",
+          "etape-frise__type etape-frise__type--" + etape.type, NOMS_TYPES[etape.type]));
+      }
+      item.appendChild(periode);
       item.appendChild(creer("h2", "etape-frise__titre", etape.titre));
       item.appendChild(creer("p", "etape-frise__lieu", etape.lieu));
       if (etape.detail) {
@@ -700,9 +957,12 @@
           "Mes badges sont hébergés chez les organismes qui les délivrent. " +
           "N'importe qui peut les vérifier sans passer par moi."));
 
+        /* Des boutons secondaires et compacts : il y en a quatre, et ce ne
+           sont pas l'action principale de la page (les certificats, plus bas,
+           le sont). En boutons pleins, ils écrasaient tout le reste. */
         var boutons = creer("div", "verification__boutons");
         sources.forEach(function (s) {
-          var lien = creer("a", "bouton bouton--plein", "Vérifier sur " + s.nom);
+          var lien = creer("a", "bouton bouton--vide bouton--compact", "Vérifier sur " + s.nom);
           lien.href = s.url;
           lien.target = "_blank";
           lien.rel = "noopener noreferrer";
@@ -752,20 +1012,10 @@
 
     /* Le sommaire de la page. Elle est longue : il permet de sauter d'un clic
        à la catégorie voulue, et annonce combien de titres chacune contient. */
-    var saut = creer("nav", "certifs-sommaire");
-    saut.setAttribute("aria-label", "Aller à une catégorie");
-    var entrees = creer("ul", "certifs-sommaire__liste");
-    CERTIFICATIONS.forEach(function (groupe, i) {
-      var entree = creer("li");
-      var lien = creer("a", "certifs-sommaire__lien", groupe.categorie);
-      lien.href = "#groupe-" + (i + 1);
-      lien.setAttribute("aria-label", groupe.categorie + " : " + groupe.items.length);
-      lien.appendChild(creer("span", "certifs-sommaire__nombre", String(groupe.items.length)));
-      entree.appendChild(lien);
-      entrees.appendChild(entree);
-    });
-    saut.appendChild(entrees);
-    c.parentNode.insertBefore(saut, c);
+    c.parentNode.insertBefore(sommaireDePage("Aller à une catégorie",
+      CERTIFICATIONS.map(function (groupe, i) {
+        return { nom: groupe.categorie, nombre: groupe.items.length, ancre: "groupe-" + (i + 1) };
+      })), c);
 
     remplir(c, CERTIFICATIONS.map(function (groupe, i) {
       var bloc = creer("section", "groupe");
@@ -1229,24 +1479,103 @@
 
     /* Le titre de la page vient de data.js : une seule source. */
     var titre = el("page-titre");
-    if (titre) { titre.textContent = projet.titre; }
+    if (titre) {
+      titre.textContent = projet.titre;
+
+      /* Au-dessus du titre, le chemin du retour vers la liste. On arrive
+         souvent ici par un lien direct (LinkedIn, CV), sans être passé par la
+         page Projets : il faut voir tout de suite qu'il y en a d'autres. */
+      var ariane = creer("nav", "ariane");
+      ariane.setAttribute("aria-label", "Fil d'Ariane");
+      var versListe = creer("a", null, "← Tous les projets");
+      versListe.href = "projets.html";
+      versListe.setAttribute("aria-label", "Tous les projets");   /* sans la flèche */
+      ariane.appendChild(versListe);
+      titre.parentNode.insertBefore(ariane, titre);
+    }
 
     var chapo = el("page-chapo");
     if (chapo) { chapo.textContent = projet.sousTitre + " · " + projet.periode; }
 
-    var contenu = [];
-    var lateral = [];   /* la fiche a droite : outils, referentiel, documentation */
+    var contenu = [];   /* le récit, à gauche */
+    var lateral = [];   /* la fiche, à droite : documents et outils */
 
-    /* L'illustration du projet, si elle existe : elle ouvre la page. */
-    if (projet.illustration && projet.illustration.fichier) {
+    /* L'illustration du projet, si elle existe : elle ouvre le récit, et un
+       clic l'agrandit. Dans la colonne, et plus encore sur un téléphone, les
+       étiquettes d'un schéma sont trop petites pour être lues. */
+    var illustration = projet.illustration;
+    if (illustration && illustration.fichier) {
       var fig = creer("figure", "projet-figure");
+
       var img = document.createElement("img");
-      img.src = projet.illustration.fichier;
-      img.alt = projet.illustration.alt || "";
-      img.width = 725; img.height = 525;
-      fig.appendChild(img);
-      if (projet.illustration.legende) { fig.appendChild(creer("figcaption", null, projet.illustration.legende)); }
+      img.src = illustration.fichier;
+      img.alt = illustration.alt || "";
+      /* Les dimensions réelles de l'image, si data.js les donne : le
+         navigateur réserve alors la bonne place avant de l'avoir chargée, et
+         le texte qui suit ne saute pas. */
+      if (illustration.largeur && illustration.hauteur) {
+        img.width = illustration.largeur;
+        img.height = illustration.hauteur;
+      }
+
+      /* LE BOUTON EST POSÉ SUR L'IMAGE, ET NON AUTOUR.
+         Une image placée DANS un bouton perd sa description : le lecteur
+         d'écran n'annoncerait plus que « Agrandir le schéma ». Ici, l'image
+         reste une image (avec son texte alternatif), et le bouton, transparent,
+         la recouvre exactement. */
+      var cadre = creer("div", "projet-figure__cadre");
+      cadre.appendChild(img);
+      var agrandir = creer("button", "projet-figure__bouton");
+      agrandir.type = "button";
+      agrandir.setAttribute("aria-label", "Agrandir le schéma");
+      var loupe = creer("span", "projet-figure__loupe", "Agrandir");
+      loupe.setAttribute("aria-hidden", "true");
+      agrandir.appendChild(loupe);
+      agrandir.addEventListener("click", function () { ouvrirVisionneuse(img, projet.titre); });
+      cadre.appendChild(agrandir);
+      fig.appendChild(cadre);
+
+      if (illustration.legende) { fig.appendChild(creer("figcaption", null, illustration.legende)); }
       contenu.push(fig);
+    }
+
+    /* LA FICHE COMMENCE PAR LES DOCUMENTS.
+       La documentation technique est la seule pièce qui permet à un recruteur
+       de vérifier tout le reste au lieu de me croire sur parole : elle passe
+       en premier, avec un bouton plein. Les libellés des boutons sont courts
+       (la fiche est étroite) ; le nombre de pages et le poids sont écrits
+       juste au-dessus, et répétés au lecteur d'écran. */
+    if (projet.document && projet.document.fichier) {
+      var blocDoc = creer("section", "etape etape--document");
+      blocDoc.appendChild(creer("h2", "etape__label", "Documents"));
+
+      var detail = [];
+      if (projet.document.pages) { detail.push(projet.document.pages + " pages"); }
+      if (projet.document.poids) { detail.push("PDF, " + projet.document.poids); }
+      blocDoc.appendChild(creer("p", "fiche__meta",
+        "Documentation technique" + (detail.length ? " : " + detail.join(" · ") : "")));
+
+      var lienDoc = creer("a", "bouton bouton--plein", "Ouvrir la documentation");
+      lienDoc.href = projet.document.fichier;
+      /* S'ouvre dans un nouvel onglet (lecteur PDF du navigateur) au lieu de
+         se télécharger d'office ; le lecteur propose lui-même le téléchargement. */
+      lienDoc.target = "_blank";
+      lienDoc.rel = "noopener";
+      lienDoc.setAttribute("aria-label",
+        "Ouvrir la documentation technique (" + detail.concat(["nouvel onglet"]).join(", ") + ")");
+      blocDoc.appendChild(lienDoc);
+
+      if (projet.enonce && projet.enonce.fichier) {
+        var lienEnonce = creer("a", "bouton bouton--vide", "Voir l'énoncé du TP");
+        lienEnonce.href = projet.enonce.fichier;
+        lienEnonce.target = "_blank";
+        lienEnonce.rel = "noopener";
+        lienEnonce.setAttribute("aria-label", "Voir l'énoncé du TP (PDF" +
+          (projet.enonce.poids ? ", " + projet.enonce.poids : "") + ", nouvel onglet)");
+        blocDoc.appendChild(lienEnonce);
+      }
+
+      lateral.push(blocDoc);
     }
 
     /* Les trois premières étapes du récit : du texte simple. */
@@ -1284,67 +1613,42 @@
     contenu.push(blocAppris);
 
     /* Les compétences du référentiel que ce projet mobilise : c'est ce que
-       le jury E5 vient chercher, il doit le trouver sans deviner. */
+       le jury E5 vient chercher, il doit le trouver sans deviner.
+       Elles sont DANS LE RÉCIT, pas dans la fiche. Avec elles, la fiche
+       mesurait 880 à 1 020 px de haut : elle ne tenait dans aucune fenêtre
+       d'ordinateur portable et restait coupée pendant toute la lecture. Ici,
+       la liste a aussi plus de largeur : chaque ligne tient sur une rangée. */
     if (projet.referentiel && projet.referentiel.length) {
       var blocRef = creer("section", "etape");
       blocRef.appendChild(creer("h2", "etape__label", "Compétences du référentiel mobilisées"));
       var listeRef = creer("ul", "referentiel");
       projet.referentiel.forEach(function (r) { listeRef.appendChild(creer("li", null, r)); });
       blocRef.appendChild(listeRef);
-      lateral.push(blocRef);
+      contenu.push(blocRef);
     }
 
-    /* La documentation technique, si le projet en a une.
-       C'est la seule piece qui permet a un recruteur de verifier tout ce
-       qui precede au lieu de me croire sur parole : elle a donc son propre
-       bloc, et un bouton plein. */
-    if (projet.document && projet.document.fichier) {
-      var blocDoc = creer("section", "etape etape--document");
-      blocDoc.appendChild(creer("h2", "etape__label", "La documentation"));
-
-      if (projet.document.resume) {
-        blocDoc.appendChild(creer("p", null, projet.document.resume));
-      }
-
-      var detail = [];
-      if (projet.document.pages) { detail.push(projet.document.pages + " pages"); }
-      if (projet.document.poids) { detail.push("PDF, " + projet.document.poids); }
-
-      var lienDoc = creer("a", "bouton bouton--plein",
-        "Ouvrir la documentation" + (detail.length ? " (" + detail.join(", ") + ")" : ""));
-      lienDoc.href = projet.document.fichier;
-      /* S'ouvre dans un nouvel onglet (lecteur PDF du navigateur) au lieu de
-         se télécharger d'office ; le lecteur propose lui-même le téléchargement. */
-      lienDoc.target = "_blank";
-      lienDoc.rel = "noopener";
-      blocDoc.appendChild(lienDoc);
-
-      if (projet.enonce && projet.enonce.fichier) {
-        var lienEnonce = creer("a", "bouton bouton--vide",
-          "Voir l'énoncé du TP (PDF" + (projet.enonce.poids ? ", " + projet.enonce.poids : "") + ")");
-        lienEnonce.href = projet.enonce.fichier;
-        lienEnonce.target = "_blank";
-        lienEnonce.rel = "noopener";
-        blocDoc.appendChild(lienEnonce);
-      }
-
-      lateral.push(blocDoc);
+    /* Ce que contient la documentation : un paragraphe, à la fin du récit.
+       Les boutons pour l'ouvrir, eux, sont dans la fiche (voir plus haut). */
+    if (projet.document && projet.document.fichier && projet.document.resume) {
+      var blocResume = creer("section", "etape");
+      blocResume.appendChild(creer("h2", "etape__label", "La documentation"));
+      blocResume.appendChild(creer("p", null, projet.document.resume));
+      contenu.push(blocResume);
     }
 
-    /* Deux colonnes sur grand ecran : le recit a gauche, la « fiche » du
-       projet (outils, competences, documentation) a droite, qui reste a
-       l'ecran pendant la lecture. Sur telephone : une seule colonne, le
-       recit d'abord, la fiche ensuite. */
-    var figures = contenu.filter(function (e) { return e.classList.contains("projet-figure"); });
+    /* Deux colonnes sur grand ecran : le recit a gauche (le schema, puis les
+       etapes), la « fiche » du projet (documents, outils) a droite, qui
+       reste a l'ecran pendant la lecture (position: sticky, dans style.css).
+       Sur telephone : une seule colonne, le recit d'abord, la fiche ensuite. */
     var recit = creer("div", "projet-texte");
-    contenu.forEach(function (e) { if (figures.indexOf(e) === -1) { recit.appendChild(e); } });
+    contenu.forEach(function (e) { recit.appendChild(e); });
     var fiche = creer("aside", "projet-lateral");
     fiche.setAttribute("aria-label", "Fiche du projet");
     lateral.forEach(function (e) { fiche.appendChild(e); });
     var corps = creer("div", "projet-corps");
     corps.appendChild(recit);
     corps.appendChild(fiche);
-    remplir(conteneur, figures.concat([corps]));
+    remplir(conteneur, [corps]);
 
     /* --- Aller au projet précédent ou suivant, sans repasser par la liste. */
     var pieds = el("projet-navigation");
@@ -1364,14 +1668,71 @@
     elements.push(retour);
 
     if (suivant) {
-      elements.push(lienProjetVoisin(suivant, "Projet suivant", "→"));
+      elements.push(lienProjetVoisin(suivant, "Projet suivant", "→", true));
     }
 
     remplir(pieds, elements);
   }
 
-  function lienProjetVoisin(projet, label, fleche) {
-    var lien = creer("a", "voisin");
+  /* LA VISIONNEUSE : le schéma en grand, dans une fenêtre par-dessus la page.
+     Elle n'est fabriquée qu'au premier clic : la plupart des visiteurs ne
+     l'ouvriront pas, inutile de l'ajouter d'avance à chaque page.
+     C'est un <dialog> : le navigateur gère lui-même la touche Échap, garde le
+     focus à l'intérieur, et le rend au bouton à la fermeture. */
+  var visionneuse = null;
+
+  function ouvrirVisionneuse(image, titre) {
+    /* Navigateur trop ancien pour <dialog> : l'image s'ouvre dans un onglet. */
+    if (typeof HTMLDialogElement === "undefined") {
+      window.open(image.src, "_blank");
+      return;
+    }
+
+    if (!visionneuse) {
+      visionneuse = creer("dialog", "visionneuse");
+      visionneuse.setAttribute("aria-label", "Schéma agrandi : " + titre);
+
+      var barre = creer("div", "visionneuse__barre");
+      var seule = creer("a", "visionneuse__lien", "Ouvrir l'image seule");
+      seule.href = image.src;
+      seule.target = "_blank";
+      seule.rel = "noopener";
+      seule.setAttribute("aria-label", "Ouvrir l'image seule (nouvel onglet)");
+      barre.appendChild(seule);
+      var fermer = creer("button", "visionneuse__fermer", "Fermer");
+      fermer.type = "button";
+      barre.appendChild(fermer);
+
+      /* Sur un petit écran le schéma garde une taille lisible, donc il
+         dépasse : la zone défile. Elle doit pouvoir recevoir le focus, sinon
+         on ne pourrait pas la faire défiler au clavier. */
+      var zone = creer("div", "visionneuse__zone");
+      zone.tabIndex = 0;
+      zone.setAttribute("role", "group");
+      zone.setAttribute("aria-label", "Schéma, zone défilante");
+      var grand = document.createElement("img");
+      grand.src = image.currentSrc || image.src;
+      grand.alt = image.alt;
+      zone.appendChild(grand);
+
+      visionneuse.appendChild(barre);
+      visionneuse.appendChild(zone);
+      document.body.appendChild(visionneuse);
+
+      fermer.addEventListener("click", function () { visionneuse.close(); });
+      /* Un clic sur le fond assombri, en dehors de la fenêtre, la ferme aussi :
+         ce fond fait partie de l'élément <dialog> lui-même. */
+      visionneuse.addEventListener("click", function (evt) {
+        if (evt.target === visionneuse) { visionneuse.close(); }
+      });
+    }
+
+    visionneuse.showModal();
+  }
+
+  function lienProjetVoisin(projet, label, fleche, aDroite) {
+    /* Le projet suivant s'aligne à droite : la flèche pointe vers le bord. */
+    var lien = creer("a", aDroite ? "voisin voisin--suivant" : "voisin");
     lien.href = fichierProjet(projet);
     lien.setAttribute("aria-label", label + " : " + projet.titre);
 
@@ -1762,8 +2123,10 @@
       return { bloc: bloc, cmd: cmd, sortie: sortie, source: source, ligne: ligne };
     }
 
-    /* Sans animation : tout est affiché d'un coup, lisible tel quel. */
+    /* Sans animation : tout est affiché d'un coup, lisible tel quel. La boîte
+       prend alors la hauteur de son contenu (classe terminal--statique). */
     if (mouvementReduit()) {
+      boite.classList.add("terminal--statique");
       TERMINAL.slice(0, 3).forEach(function (e) {
         var x = entree(e);
         x.cmd.textContent = e.commande;
@@ -1785,6 +2148,19 @@
       }, ms);
     }
 
+    /* LA BOÎTE A UNE HAUTEUR FIXE (voir .terminal__corps dans style.css).
+       Avant, elle grandissait et rétrécissait à chaque ligne tapée : tout le
+       reste de la page sautait de quelques dizaines de pixels toutes les
+       quatre secondes. Maintenant, quand le texte ne tient plus dans la
+       boîte, on retire les entrées les plus anciennes — comme un vrai
+       terminal qui défile. Trois entrées au maximum dans tous les cas. */
+    function faireDefiler() {
+      while (corps.children.length > 3) { corps.removeChild(corps.firstChild); }
+      while (corps.children.length > 1 && corps.scrollHeight > corps.clientHeight) {
+        corps.removeChild(corps.firstChild);
+      }
+    }
+
     function jouer() {
       var e = TERMINAL[indice % TERMINAL.length];
       indice++;
@@ -1793,18 +2169,21 @@
       curseur.setAttribute("aria-hidden", "true");
       x.ligne.appendChild(curseur);
       corps.appendChild(x.bloc);
-      while (corps.children.length > 3) { corps.removeChild(corps.firstChild); }
+      faireDefiler();
 
       var k = 0;
       (function taper() {
         if (k < e.commande.length) {
           x.cmd.textContent = e.commande.slice(0, ++k);
+          /* Sur un écran étroit, une commande longue passe à la ligne. */
+          faireDefiler();
           attendre(35 + Math.random() * 45, taper);
         } else {
           attendre(350, function () {
             curseur.remove();
             x.bloc.appendChild(x.sortie);
             x.bloc.appendChild(x.source);
+            faireDefiler();
             attendre(2400, jouer);
           });
         }
@@ -1884,6 +2263,7 @@
 
     preparerMenu();
     preparerTheme();
+    preparerEntete();
     preparerFil();
 
     /* En dernier : les blocs doivent déjà exister pour être observés. */
