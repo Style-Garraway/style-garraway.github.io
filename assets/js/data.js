@@ -1050,6 +1050,21 @@ const CERTIFICATIONS = [
     categorie: "Intelligence artificielle : badges et certificats",
     intro: "Des parcours suivis en autonomie, hors référentiel du BTS. Les quatre titres OpenAI Academy se vérifient en ligne : chaque évaluation a été réussie avec au moins 80 %, et chaque titre est valable six mois.",
     items: [
+      /* GROK — badge Accredible délivré par SpaceXSI - Grok University. Le
+         lien de vérification (grokcredentials.com) fait foi. Délivré après
+         le cours et un test de connaissances réussi à 80 % au moins ; il
+         n'expire pas. */
+      {
+        nom: "Introduction to Grok Bot",
+        organisme: "SpaceXSI - Grok University",
+        date: "18 décembre 2026",
+        badge: "assets/certifs/badge-grok-introduction-grok-bot.png",
+        apercu: "",
+        fichier: "",
+        poids: "",
+        verif: "https://grokcredentials.com/d23e8b82-e489-4f7f-9312-9bb10de78487",
+        couvre: "Confier à un agent IA (Grok Bot) un vrai travail en plusieurs étapes : le cadrer, connecter des outils, mener la tâche jusqu'à un livrable relu, la rendre réutilisable, avec de bonnes pratiques d'approbation et de protection des secrets. Test de connaissances réussi à 80 % au moins."
+      },
       /* N8N — certificat vu sur ton profil LinkedIn (Licences et
          certifications). Pas de badge officiel ni de PDF : l'adresse de
          vérification chez n8n fait foi. */
