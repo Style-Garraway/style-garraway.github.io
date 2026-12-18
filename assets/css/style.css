@@ -2034,11 +2034,14 @@ body {
 /* 44 px de haut (au lieu de 35) pour le doigt, et seulement la largeur de
    son texte : avant, la zone cliquable s'étirait sur toute la carte alors
    que seul le texte était souligné. */
+/* inline-block, et non flex : en flex, la flèche ↗ devenait un bloc à part
+   et se détachait du texte quand le lien passe sur deux lignes. La hauteur
+   de 44 px vient donc du padding (ligne de 22 px + 2 x 11 px). */
 .certif__preuve {
   margin-top: auto;
   align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
+  padding-block: 11px;
   min-height: 44px;
   font-size: var(--t-petit);
   font-weight: 700;
