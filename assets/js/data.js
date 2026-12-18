@@ -376,6 +376,7 @@ const COMPETENCES = [
       { nom: "Méthodes de travail assistées par IA — découpage en étapes, points de contrôle", ou: "Applied AI Foundations, OpenAI Academy — novembre 2026" },
       { nom: "Agents IA — cadrage de la tâche et vérification du résultat", ou: "Agents and Workflows, OpenAI Academy — parcours Apply AI at Work terminé, novembre 2026" },
       { nom: "Collaboration entre personnes et agents IA", ou: "Claude Academy — Building effective human-agent teams (bêta), 21 novembre 2026" },
+      { nom: "Délégation de tâches à un agent IA — Grok Bot (outils connectés, approbations, protection des secrets)", ou: "Introduction to Grok Bot, SpaceXSI - Grok University — test réussi à 80 % au moins, 18 décembre 2026" },
       { nom: "Analyse de texte avec Azure Language", ou: "Deux modules Microsoft Learn — analyse de texte et agent relié à un serveur MCP, novembre 2026" }
     ]
   }
