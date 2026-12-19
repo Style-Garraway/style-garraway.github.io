@@ -377,6 +377,7 @@ const COMPETENCES = [
       { nom: "Agents IA — cadrage de la tâche et vérification du résultat", ou: "Agents and Workflows, OpenAI Academy — parcours Apply AI at Work terminé, novembre 2026" },
       { nom: "Collaboration entre personnes et agents IA", ou: "Claude Academy — Building effective human-agent teams (bêta), 21 novembre 2026" },
       { nom: "Délégation de tâches à un agent IA — Grok Bot (outils connectés, approbations, protection des secrets)", ou: "Introduction to Grok Bot, SpaceXSI - Grok University — test réussi à 80 % au moins, 18 décembre 2026" },
+      { nom: "Orchestration de plusieurs agents IA — découpage en tâches parallèles, serveurs MCP, relecture avant intégration", ou: "Directing Agents, SpaceXSI - Grok University — test réussi à 80 % au moins, 18 décembre 2026" },
       { nom: "Analyse de texte avec Azure Language", ou: "Deux modules Microsoft Learn — analyse de texte et agent relié à un serveur MCP, novembre 2026" }
     ]
   }
@@ -1051,10 +1052,21 @@ const CERTIFICATIONS = [
     categorie: "Intelligence artificielle : badges et certificats",
     intro: "Des parcours suivis en autonomie, hors référentiel du BTS. Les quatre titres OpenAI Academy se vérifient en ligne : chaque évaluation a été réussie avec au moins 80 %, et chaque titre est valable six mois.",
     items: [
-      /* GROK — badge Accredible délivré par SpaceXSI - Grok University. Le
-         lien de vérification (grokcredentials.com) fait foi. Délivré après
-         le cours et un test de connaissances réussi à 80 % au moins ; il
-         n'expire pas. */
+      /* GROK — deux badges Accredible délivrés par SpaceXSI - Grok University
+         (« SpaceX Super Intelligence » sur LinkedIn). Le lien de vérification
+         (grokcredentials.com) fait foi. Chacun est délivré après le cours et
+         un test de connaissances réussi à 80 % au moins ; ils n'expirent pas. */
+      {
+        nom: "Directing Agents",
+        organisme: "SpaceXSI - Grok University",
+        date: "18 décembre 2026",
+        badge: "assets/certifs/badge-grok-directing-agents.png",
+        apercu: "",
+        fichier: "",
+        poids: "",
+        verif: "https://grokcredentials.com/3f42d451-cdd6-49c4-92c4-c848f3375eee",
+        couvre: "Diriger plusieurs agents IA (Grok Build) dans un même dépôt de code : donner à chacun le contexte utile, transformer les consignes répétées en règles partagées, connecter des serveurs MCP choisis, répartir une tâche entre agents en parallèle et relire le résultat avant de l'intégrer. Test de connaissances réussi à 80 % au moins."
+      },
       {
         nom: "Introduction to Grok Bot",
         organisme: "SpaceXSI - Grok University",
