@@ -425,7 +425,7 @@ const PROJETS = [
       "Un agent ouvre sa session sur n'importe lequel des deux postes et retrouve son fond d'écran, son lecteur réseau et ses documents.",
       "Firefox 155 et Notepad++ 8.9 installés sur les postes sans aucune intervention sur les machines.",
       "Cloisonnement vérifié : la Direction monte le lecteur W:, la comptabilité le lecteur X:, et aucun des deux ne voit l'autre.",
-      "L'unique test en échec, la désactivation du pare-feu, est documenté : la stratégie est bien appliquée au poste testé (gpresult), la cause de l'écart reste à identifier.",
+      "L'unique test en échec, la désactivation du pare-feu, est corrigé et documenté : le profil public n'était pas configuré dans la stratégie, les trois profils sont maintenant désactivés sur le poste testé.",
       "8 préconisations chiffrées remises au commanditaire, dont l'ajout d'un second contrôleur de domaine et la mise en place d'une sauvegarde de l'état système."
     ],
 
