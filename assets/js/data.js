@@ -473,7 +473,7 @@ const PROJETS = [
     document: {
       fichier: "assets/docs/documentation-technique-tp1-mairie-abymes.pdf",
       pages: 98,
-      poids: "3,1 Mo",
+      poids: "3 Mo",
       resume: "Chaque étape est reproductible : chemins de menus complets, valeurs exactes, commandes à recopier, 84 captures commentées, difficultés rencontrées, limites et glossaire."
     }
   },
@@ -532,7 +532,7 @@ const PROJETS = [
     document: {
       fichier: "assets/docs/documentation-technique-tp6-apache2.pdf",
       pages: 67,
-      poids: "1,7 Mo",
+      poids: "1,6 Mo",
       resume: "Rapport de réalisation et guide pas à pas : chaque étape est reproductible, avec les commandes, les captures commentées, les difficultés rencontrées et leurs solutions."
     }
   },
@@ -587,7 +587,7 @@ const PROJETS = [
     document: {
       fichier: "assets/docs/documentation-technique-tp3-heartbeat.pdf",
       pages: 34,
-      poids: "1,1 Mo",
+      poids: "1 Mo",
       resume: "Rapport de réalisation et guide technique : étapes pas à pas, difficultés rencontrées, limites et perspectives, aide-mémoire des commandes."
     }
   },
@@ -642,7 +642,7 @@ const PROJETS = [
     document: {
       fichier: "assets/docs/documentation-technique-tp4-haproxy.pdf",
       pages: 32,
-      poids: "1,1 Mo",
+      poids: "1 Mo",
       resume: "Rapport de réalisation et guide technique : étapes pas à pas, difficultés rencontrées, limites et perspectives, aide-mémoire des commandes."
     }
   }
@@ -701,7 +701,7 @@ const PROJETS = [
     document: {
       fichier: "assets/docs/documentation-technique-tp2-truenas.pdf",
       pages: 113,
-      poids: "7,4 Mo",
+      poids: "6,3 Mo",
       resume: "Rapport de réalisation et guide pas à pas en 14 étapes : captures commentées, difficultés rencontrées, exploitation et maintenance, aide-mémoire des commandes, glossaire et annexe des fichiers de configuration."
     }
   },
@@ -759,7 +759,7 @@ const PROJETS = [
     document: {
       fichier: "assets/docs/documentation-technique-tp7-ssl-tls.pdf",
       pages: 68,
-      poids: "3,8 Mo",
+      poids: "2,6 Mo",
       resume: "Rapport de réalisation et guide pas à pas : captures Wireshark commentées, tableau de recette de 17 tests, difficultés rencontrées, exploitation et maintenance, aide-mémoire des commandes, glossaire et annexe des fichiers de configuration."
     }
   },
@@ -877,7 +877,7 @@ const PROJETS = [
     document: {
       fichier: "assets/docs/documentation-technique-tp8bis-nagios-nrpe.pdf",
       pages: 74,
-      poids: "3,8 Mo",
+      poids: "3,3 Mo",
       resume: "Rapport de réalisation et guide pas à pas : 54 figures commentées, tableaux des flux et des services supervisés, tests et validation, difficultés rencontrées, exploitation et maintenance, aide-mémoire des commandes, glossaire et annexes (srvweb.cfg, commands.cfg, nrpe.cfg, scripts check_cpu.sh et check_mem.sh)."
     }
   }
