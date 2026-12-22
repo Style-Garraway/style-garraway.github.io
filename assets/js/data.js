@@ -954,7 +954,7 @@ const PARCOURS = [
     periode: "2025",
     type: "formation",
     titre: "Baccalauréat professionnel Systèmes numériques — mention Bien",
-    lieu: "Lycée Gerty Archymède",
+    lieu: "Lycée Gerty Archimède",
     detail: "Option A : sûreté et sécurité des infrastructures, de l'habitat et du tertiaire. Session 2025, académie de Guadeloupe."
   }
 ];
