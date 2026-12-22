@@ -587,7 +587,7 @@ const PROJETS = [
     document: {
       fichier: "assets/docs/documentation-technique-tp3-heartbeat.pdf",
       pages: 34,
-      poids: "1 Mo",
+      poids: "1,1 Mo",
       resume: "Rapport de réalisation et guide technique : étapes pas à pas, difficultés rencontrées, limites et perspectives, aide-mémoire des commandes."
     }
   },
