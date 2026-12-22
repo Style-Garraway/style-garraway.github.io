@@ -1348,6 +1348,25 @@ const CERTIFICATIONS = [
   },
 
   {
+    categorie: "Prévention et sécurité au travail",
+    /* PRAP IBC — vu sur ton profil LinkedIn (Licences et certifications).
+       Pas de badge ni de PDF publié : seule la formation est déclarée. */
+    intro: "Une formation suivie pendant le bac professionnel, en dehors du numérique, mais utile sur tout chantier ou en salle serveur.",
+    items: [
+      {
+        nom: "Formation PRAP IBC (Prévention des risques liés à l'activité physique)",
+        organisme: "Lycée Gerty Archimède",
+        date: "mai 2024",
+        badge: "",
+        apercu: "",
+        fichier: "",
+        poids: "",
+        couvre: "Repérer les situations de travail à risque (manutention, postures, gestes répétés), comprendre comment le corps s'abîme et proposer des améliorations du poste. Secteur industrie, BTP et commerce."
+      }
+    ]
+  },
+
+  {
     categorie: "Formations AWS suivies",
     /* Ce sont de vrais certificats de fin de formation, délivrés par AWS
        Training & Certification et signés par sa directrice. Ils ne valent
