@@ -1094,8 +1094,8 @@ const CERTIFICATIONS = [
       },
       /* ANTHROPIC — cinq titres vus sur ton profil LinkedIn (rubrique
          Licences et certifications), chacun avec son lien de verification.
-         Les deux badges du 22 décembre ont leur PDF et leur image d'origine.
-         Les autres visuels sont faits maison (officiel:false). */
+         Images d'origine : tirées du PDF, ou de la page de vérification
+         Claude Academy quand il n'y a pas de PDF. */
       {
         nom: "Introduction to Claude Cowork",
         organisme: "Claude Academy (Anthropic)",
@@ -1122,9 +1122,8 @@ const CERTIFICATIONS = [
         nom: "Claude Code 101 (badge Claude Academy)",
         organisme: "Claude Academy (Anthropic)",
         date: "21 novembre 2026",
-        badge: "assets/certifs/vignette-claude-academy-claude-code-101.svg",
-        officiel: false,
-        apercu: "",
+        badge: "",
+        apercu: "assets/certifs/apercu-claude-academy-claude-code-101.png",
         fichier: "",
         poids: "",
         verif: "https://academy.claude.com/verify/8fdb129820dd28ea5824899af4e060e5",
@@ -1134,9 +1133,8 @@ const CERTIFICATIONS = [
         nom: "Building effective human-agent teams (beta)",
         organisme: "Claude Academy (Anthropic)",
         date: "21 novembre 2026",
-        badge: "assets/certifs/vignette-claude-academy-human-agent-teams.svg",
-        officiel: false,
-        apercu: "",
+        badge: "",
+        apercu: "assets/certifs/apercu-claude-academy-human-agent-teams.png",
         fichier: "",
         poids: "",
         verif: "https://academy.claude.com/verify/aa9e328e4a51b77d3a3899125614bba0",
@@ -1145,12 +1143,11 @@ const CERTIFICATIONS = [
       {
         nom: "Claude 101",
         organisme: "Anthropic",
-        date: "novembre 2026",
-        badge: "assets/certifs/vignette-anthropic-claude-101.svg",
-        officiel: false,
-        apercu: "",
-        fichier: "",
-        poids: "",
+        date: "18 novembre 2026",
+        badge: "",
+        apercu: "assets/certifs/apercu-anthropic-claude-101.png",
+        fichier: "assets/certifs/certificat-anthropic-claude-101.pdf",
+        poids: "86 Ko",
         verif: "https://verify.skilljar.com/c/hkutdmzs6ehc",
         couvre: "Certificat de réussite du cours Claude 101, délivré via Skilljar."
       },
@@ -1215,12 +1212,8 @@ const CERTIFICATIONS = [
         nom: "AI Fluency: Framework & Foundations",
         organisme: "Claude Academy (Anthropic)",
         date: "4 septembre 2026",
-        badge: "assets/certifs/vignette-claude-academy-ai-fluency-framework.svg",
-        /* Visuel maison, pas un badge d organisme : l organisme n en
-           delivre aucun. officiel:false l exclut du compteur et change
-           son texte alternatif. */
-        officiel: false,
-        apercu: "",
+        badge: "",
+        apercu: "assets/certifs/apercu-claude-academy-ai-fluency-framework.png",
         fichier: "",
         poids: "",
         verif: "https://academy.claude.com/verify/960cf75705ecc347c5616a5af7dc03fa",
