@@ -1252,12 +1252,8 @@ const CERTIFICATIONS = [
         nom: "AI Fluency for Students",
         organisme: "Anthropic",
         date: "2026",
-        badge: "assets/certifs/vignette-anthropic-ai-fluency-students.svg",
-        /* Visuel maison, pas un badge d organisme : l organisme n en
-           delivre aucun. officiel:false l exclut du compteur et change
-           son texte alternatif. */
-        officiel: false,
-        apercu: "",
+        badge: "",
+        apercu: "assets/certifs/apercu-anthropic-ai-fluency-students.png",
         fichier: "assets/certifs/attestation-anthropic-1.pdf",
         poids: "148 Ko",
         couvre: "Usage raisonné des assistants d'intelligence artificielle dans le travail d'étudiant."
@@ -1266,12 +1262,8 @@ const CERTIFICATIONS = [
         nom: "Claude Code 101",
         organisme: "Anthropic",
         date: "2026",
-        badge: "assets/certifs/vignette-anthropic-claude-code-101.svg",
-        /* Visuel maison, pas un badge d organisme : l organisme n en
-           delivre aucun. officiel:false l exclut du compteur et change
-           son texte alternatif. */
-        officiel: false,
-        apercu: "",
+        badge: "",
+        apercu: "assets/certifs/apercu-anthropic-claude-code-101.png",
         fichier: "assets/certifs/attestation-anthropic-2.pdf",
         poids: "96 Ko",
         couvre: "Prise en main de l'assistant de développement Claude Code en ligne de commande."
@@ -1401,9 +1393,8 @@ const CERTIFICATIONS = [
         nom: "Official Practice Question Set : AWS Certified Cloud Practitioner (CLF-C02)",
         organisme: "AWS Training & Certification",
         date: "31 mars 2026",
-        badge: "assets/certifs/vignette-aws-practice-question-set.svg",
-        officiel: false,
-        apercu: "",
+        badge: "",
+        apercu: "assets/certifs/apercu-aws-practice-question-set.png",
         fichier: "assets/certifs/certificat-aws-practice-question-set.pdf",
         poids: "91 Ko",
         couvre: "Jeu de questions officielles d'entraînement, version française."
@@ -1412,9 +1403,8 @@ const CERTIFICATIONS = [
         nom: "Exam Prep Plan Overview : AWS Certified Cloud Practitioner (CLF-C02)",
         organisme: "AWS Training & Certification",
         date: "30 mars 2026",
-        badge: "assets/certifs/vignette-aws-exam-prep-plan.svg",
-        officiel: false,
-        apercu: "",
+        badge: "",
+        apercu: "assets/certifs/apercu-aws-exam-prep-plan.png",
         fichier: "assets/certifs/certificat-aws-exam-prep-plan.pdf",
         poids: "91 Ko",
         couvre: "Plan de préparation officiel à l'examen, version française."
