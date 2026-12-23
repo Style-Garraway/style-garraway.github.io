@@ -1092,9 +1092,32 @@ const CERTIFICATIONS = [
         verif: "https://learn.n8n.io/certificates/22ad6c648b7e42e081e32443b495539d",
         couvre: "Automatiser des tâches avec des flux de travail (API, filtres, calculs en JavaScript, notifications Discord), fusionner et transformer des données, gérer les erreurs avec des alertes, construire un premier agent IA qui utilise des outils."
       },
-      /* ANTHROPIC — trois titres vus sur ton profil LinkedIn (rubrique
+      /* ANTHROPIC — cinq titres vus sur ton profil LinkedIn (rubrique
          Licences et certifications), chacun avec son lien de verification.
-         Visuels maison (officiel:false) : l'organisme ne fournit pas d'image. */
+         Les deux badges du 22 décembre ont leur PDF et leur image d'origine.
+         Les autres visuels sont faits maison (officiel:false). */
+      {
+        nom: "Introduction to Claude Cowork",
+        organisme: "Claude Academy (Anthropic)",
+        date: "22 décembre 2026",
+        badge: "",
+        apercu: "assets/certifs/apercu-claude-academy-introduction-claude-cowork.png",
+        fichier: "assets/certifs/certificat-claude-academy-introduction-claude-cowork.pdf",
+        poids: "189 Ko",
+        verif: "https://academy.claude.com/verify/e39ae59ccce6aa11bfbce7204e30f4cc",
+        couvre: "Badge de réussite du cours sur Claude Cowork : confier à l'assistant un travail en plusieurs étapes sur de vrais fichiers, utiliser des extensions et des compétences, et garder le contrôle du résultat."
+      },
+      {
+        nom: "AI Fluency for nonprofits",
+        organisme: "Claude Academy (Anthropic)",
+        date: "22 décembre 2026",
+        badge: "",
+        apercu: "assets/certifs/apercu-claude-academy-ai-fluency-nonprofits.png",
+        fichier: "assets/certifs/certificat-claude-academy-ai-fluency-nonprofits.pdf",
+        poids: "178 Ko",
+        verif: "https://academy.claude.com/verify/0ea3fe09515439e332f145596a13dde0",
+        couvre: "Badge de réussite du cours sur l'usage raisonné de l'IA dans une association : bien déléguer une tâche, vérifier les réponses, protéger les données."
+      },
       {
         nom: "Claude Code 101 (badge Claude Academy)",
         organisme: "Claude Academy (Anthropic)",
@@ -1593,6 +1616,8 @@ const VEILLE = [
       "Agents and Workflows",
       "Applied AI Foundations",
       "AI Foundations",
+      "Introduction to Claude Cowork",
+      "AI Fluency for nonprofits",
       "Building effective human-agent teams (beta)",
       "Claude Code 101 (badge Claude Academy)",
       "Claude 101",
