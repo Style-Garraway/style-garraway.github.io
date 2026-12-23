@@ -818,7 +818,7 @@ const PROJETS = [
     document: {
       fichier: "assets/docs/documentation-technique-tp8-nagios.pdf",
       pages: 42,
-      poids: "1,7 Mo",
+      poids: "1,5 Mo",
       resume: "Rapport de réalisation et guide pas à pas : captures commentées, tableau des services et seuils, test d'alerte, difficultés rencontrées, exploitation et maintenance, aide-mémoire des commandes et glossaire."
     }
   },
@@ -877,7 +877,7 @@ const PROJETS = [
     document: {
       fichier: "assets/docs/documentation-technique-tp8bis-nagios-nrpe.pdf",
       pages: 74,
-      poids: "3,3 Mo",
+      poids: "3,4 Mo",
       resume: "Rapport de réalisation et guide pas à pas : 54 figures commentées, tableaux des flux et des services supervisés, tests et validation, difficultés rencontrées, exploitation et maintenance, aide-mémoire des commandes, glossaire et annexes (srvweb.cfg, commands.cfg, nrpe.cfg, scripts check_cpu.sh et check_mem.sh)."
     }
   }
