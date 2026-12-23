@@ -336,7 +336,7 @@ const COMPETENCES = [
       { nom: "GLPI 10.0.17",                    etat: "service", ou: "TP n°2 Bloc 2 — installation, profils, cycle de vie des tickets" },
       { nom: "OCS Inventory NG 2.12.1",         etat: "service", ou: "TP n°3 Bloc 2 — inventaire automatique et remontée vers GLPI" },
       { nom: "ITIL — gestion des configurations", etat: "rodage", ou: "TP n°3 Bloc 2 — CMDB et éléments de configuration" },
-      { nom: "Documentation technique", etat: "service", ou: "TP n°6, n°7 et TP n°1 Bloc 2 — documentation de 98 pages" },
+      { nom: "Documentation technique", etat: "service", ou: "TP n°6, n°7 et TP n°1 Bloc 2 — documentation de 96 pages" },
       { nom: "Supervision — Nagios Core 4.5.11, NSClient++, sonde check_nt", ou: "TP n°8 Bloc 2 — hôte SRVAD et 4 services surveillés avec seuils, alerte validée par l'arrêt de l'agent" },
       { nom: "Supervision d'un serveur Linux — NRPE 4.1.0, plugins Nagios, scripts de contrôle", ou: "TP n°8 Bis Bloc 2 — hôte SRVWEB et 7 services (utilisateurs, disque, uptime, CPU, mémoire, Apache2, HTTP) tous en OK" }
     ]
@@ -472,8 +472,8 @@ const PROJETS = [
 
     document: {
       fichier: "assets/docs/documentation-technique-tp1-mairie-abymes.pdf",
-      pages: 98,
-      poids: "3 Mo",
+      pages: 96,
+      poids: "3,6 Mo",
       resume: "Chaque étape est reproductible : chemins de menus complets, valeurs exactes, commandes à recopier, 84 captures commentées, difficultés rencontrées, limites et glossaire."
     }
   },
@@ -531,8 +531,8 @@ const PROJETS = [
 
     document: {
       fichier: "assets/docs/documentation-technique-tp6-apache2.pdf",
-      pages: 67,
-      poids: "1,6 Mo",
+      pages: 68,
+      poids: "2,0 Mo",
       resume: "Rapport de réalisation et guide pas à pas : chaque étape est reproductible, avec les commandes, les captures commentées, les difficultés rencontrées et leurs solutions."
     }
   },
@@ -587,7 +587,7 @@ const PROJETS = [
     document: {
       fichier: "assets/docs/documentation-technique-tp3-heartbeat.pdf",
       pages: 34,
-      poids: "1,1 Mo",
+      poids: "1,3 Mo",
       resume: "Rapport de réalisation et guide technique : étapes pas à pas, difficultés rencontrées, limites et perspectives, aide-mémoire des commandes."
     }
   },
@@ -641,8 +641,8 @@ const PROJETS = [
 
     document: {
       fichier: "assets/docs/documentation-technique-tp4-haproxy.pdf",
-      pages: 32,
-      poids: "1,1 Mo",
+      pages: 33,
+      poids: "1,3 Mo",
       resume: "Rapport de réalisation et guide technique : étapes pas à pas, difficultés rencontrées, limites et perspectives, aide-mémoire des commandes."
     }
   }
@@ -701,7 +701,7 @@ const PROJETS = [
     document: {
       fichier: "assets/docs/documentation-technique-tp2-truenas.pdf",
       pages: 113,
-      poids: "6,3 Mo",
+      poids: "6,7 Mo",
       resume: "Rapport de réalisation et guide pas à pas en 14 étapes : captures commentées, difficultés rencontrées, exploitation et maintenance, aide-mémoire des commandes, glossaire et annexe des fichiers de configuration."
     }
   },
@@ -759,7 +759,7 @@ const PROJETS = [
     document: {
       fichier: "assets/docs/documentation-technique-tp7-ssl-tls.pdf",
       pages: 68,
-      poids: "2,6 Mo",
+      poids: "2,9 Mo",
       resume: "Rapport de réalisation et guide pas à pas : captures Wireshark commentées, tableau de recette de 17 tests, difficultés rencontrées, exploitation et maintenance, aide-mémoire des commandes, glossaire et annexe des fichiers de configuration."
     }
   },
@@ -818,7 +818,7 @@ const PROJETS = [
     document: {
       fichier: "assets/docs/documentation-technique-tp8-nagios.pdf",
       pages: 42,
-      poids: "1,5 Mo",
+      poids: "1,8 Mo",
       resume: "Rapport de réalisation et guide pas à pas : captures commentées, tableau des services et seuils, test d'alerte, difficultés rencontrées, exploitation et maintenance, aide-mémoire des commandes et glossaire."
     }
   },
@@ -876,8 +876,8 @@ const PROJETS = [
 
     document: {
       fichier: "assets/docs/documentation-technique-tp8bis-nagios-nrpe.pdf",
-      pages: 74,
-      poids: "3,4 Mo",
+      pages: 70,
+      poids: "3,7 Mo",
       resume: "Rapport de réalisation et guide pas à pas : 54 figures commentées, tableaux des flux et des services supervisés, tests et validation, difficultés rencontrées, exploitation et maintenance, aide-mémoire des commandes, glossaire et annexes (srvweb.cfg, commands.cfg, nrpe.cfg, scripts check_cpu.sh et check_mem.sh)."
     }
   }
