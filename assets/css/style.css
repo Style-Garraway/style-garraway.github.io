@@ -2099,7 +2099,49 @@ body {
   color: var(--ardoise);
 }
 
-.sujet__retiens { font-size: var(--t-petit); }
+.sujet__retiens { font-size: var(--t-petit); margin-bottom: var(--esp-m); }
+.sujet > :last-child { margin-bottom: 0; }
+
+/* Les actualités d'un sujet, puis les titres obtenus sur le même thème.
+   Les colonnes se créent seules selon la place disponible. */
+.actus, .titres-lies { display: grid; margin-bottom: var(--esp-m); }
+.actus {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--esp-m) var(--esp-l);
+}
+/* Quatre actualités : deux rangées de deux, pour ne pas en laisser une seule. */
+.actus:has(> :nth-child(4):last-child) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+.actu { display: flex; flex-direction: column; border-top: 1px solid var(--trait); padding-top: var(--esp-s); }
+.actu > p { margin: 0; }
+.actu__date { font-family: var(--police-donnees); font-size: var(--t-mini); color: var(--ardoise); }
+.actu .actu__titre { font-size: 1rem; margin-block: 2px var(--esp-xs); }
+.actu__texte { font-size: var(--t-petit); }
+.actu__source {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-block: 11px;
+  min-height: 44px;
+  font-size: var(--t-petit);
+  font-weight: 700;
+}
+.actu__source::after { content: "\00a0↗"; }
+
+.titres-lies {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--esp-xs);
+}
+.titre-lie {
+  display: block;
+  height: 100%;
+  min-height: 44px;
+  padding: var(--esp-xs) var(--esp-s);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  text-decoration: none;
+}
+.titre-lie:hover { border-color: var(--accent); }
+.titre-lie__nom { display: block; font-size: var(--t-petit); font-weight: 700; }
+.titre-lie__detail { display: block; font-size: var(--t-mini); color: var(--ardoise); }
 
 
 /* ==========================================================================
@@ -2656,7 +2698,6 @@ a.copier:hover { color: var(--encre); }
      chacune), et les cartes se partagent toute la rangée quel que soit leur
      nombre. Avec un nombre de colonnes fixe, deux sujets sur une grille de
      trois laissaient un tiers de la page vide. */
-  .veille   { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
   .contact  { flex-direction: row; flex-wrap: wrap; }
   .contact li { flex: 1 1 240px; }
 

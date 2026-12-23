@@ -1128,30 +1128,91 @@
     return img;
   }
 
-  /* --- Veille ------------------------------------------------------------ */
+  /* --- Veille ------------------------------------------------------------
+     Une carte par sujet : les actualités et leur source, ce que cela change
+     pour le métier, puis les titres obtenus sur le même thème. Un bloc sans
+     contenu n'est pas affiché : un intitulé suivi de rien ferait plus mauvais
+     effet qu'une carte plus courte. */
   function construireVeille() {
     var c = el("veille-liste");
     if (!c) { return; }
 
-    remplir(c, VEILLE.map(function (sujet) {
-      var carte = creer("article", "sujet");
-      carte.appendChild(creer("h2", "sujet__titre", sujet.sujet));
+    c.parentNode.insertBefore(sommaireDePage("Aller à un sujet",
+      VEILLE.map(function (v, i) {
+        return { nom: v.sujet, nombre: (v.actus || []).length, ancre: "sujet-" + (i + 1) };
+      })), c);
 
-      /* Un bloc sans contenu n'est pas affiché : un titre « Mes sources »
-         suivi de rien ferait plus mauvais effet qu'une carte plus courte. */
-      if (sujet.sources.length) {
-        carte.appendChild(creer("span", "sujet__label", "Mes sources"));
-        var sources = creer("ul", "sujet__sources");
-        sujet.sources.forEach(function (s) { sources.appendChild(creer("li", null, s)); });
-        carte.appendChild(sources);
+    remplir(c, VEILLE.map(function (v, i) {
+      var carte = creer("article", "sujet");
+      carte.id = "sujet-" + (i + 1);
+      carte.appendChild(creer("h2", "sujet__titre", v.sujet));
+
+      if (v.actus && v.actus.length) {
+        var actus = creer("ul", "actus");
+        v.actus.forEach(function (a) {
+          var li = creer("li", "actu");
+          li.appendChild(creer("p", "actu__date", a.date));
+          li.appendChild(creer("h3", "actu__titre", a.titre));
+          li.appendChild(creer("p", "actu__texte", a.texte));
+          var lien = creer("a", "actu__source", "Source : " + a.source);
+          lien.href = a.url;
+          lien.target = "_blank";
+          lien.rel = "noopener noreferrer";
+          lien.setAttribute("aria-label", "Source : " + a.source + ", " + a.titre + " (nouvel onglet)");
+          li.appendChild(lien);
+          actus.appendChild(li);
+        });
+        carte.appendChild(actus);
       }
 
-      if (sujet.retiens) {
-        carte.appendChild(creer("span", "sujet__label", "Ce que j'en retire"));
-        carte.appendChild(creer("p", "sujet__retiens", sujet.retiens));
+      if (v.metier) {
+        carte.appendChild(creer("h3", "sujet__label", "Ce que ça change pour le métier"));
+        carte.appendChild(creer("p", "sujet__retiens", v.metier));
+      }
+
+      if (v.retiens) {
+        carte.appendChild(creer("h3", "sujet__label", "Ce que j'en retire"));
+        carte.appendChild(creer("p", "sujet__retiens", v.retiens));
+      }
+
+      var titres = titresLies(v.certifs || []);
+      if (titres.length) {
+        carte.appendChild(creer("h3", "sujet__label", "Mes certifications et formations liées"));
+        var liste = creer("ul", "titres-lies");
+        titres.forEach(function (t) {
+          var li = creer("li");
+          var lien = creer("a", "titre-lie");
+          lien.href = "certifications.html#groupe-" + t.groupe;
+          lien.appendChild(creer("span", "titre-lie__nom", t.item.nom));
+          lien.appendChild(creer("span", "titre-lie__detail", t.item.organisme + " · " + t.item.date));
+          li.appendChild(lien);
+          liste.appendChild(li);
+        });
+        carte.appendChild(liste);
+      }
+
+      if (v.sources && v.sources.length) {
+        carte.appendChild(creer("h3", "sujet__label", "Mes autres sources"));
+        var sources = creer("ul", "sujet__sources");
+        v.sources.forEach(function (s) { sources.appendChild(creer("li", null, s)); });
+        carte.appendChild(sources);
       }
       return carte;
     }));
+  }
+
+  /* Retrouve chaque titre dans CERTIFICATIONS à partir de son nom : le nom, la
+     date et l'organisme ne sont donc écrits qu'à un seul endroit. */
+  function titresLies(noms) {
+    var trouves = [];
+    noms.forEach(function (nom) {
+      CERTIFICATIONS.forEach(function (groupe, i) {
+        groupe.items.forEach(function (item) {
+          if (item.nom === nom) { trouves.push({ item: item, groupe: i + 1 }); }
+        });
+      });
+    });
+    return trouves;
   }
 
   /* --- Contact ------------------------------------------------------------

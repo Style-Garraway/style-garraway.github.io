@@ -176,8 +176,8 @@ const PAGES = [
     fichier: "veille.html",
     menu: "Veille",
     titre: "Veille technologique",
-    chapo: "Les sujets que je suis, mes sources, et ce que j'en retire.",
-    resume: "Les sujets que je suis, et pourquoi."
+    chapo: "L'actualité que je suis en cybersécurité, réseaux, systèmes, cloud et IA. Chaque sujet renvoie à sa source et aux titres que j'ai obtenus sur le même thème.",
+    resume: "L'actualité que je suis, avec les sources et mes titres liés."
   },
   {
     cle: "contact",
@@ -1422,24 +1422,137 @@ const CERTIFICATIONS = [
 /* ==========================================================================
    7. VEILLE TECHNOLOGIQUE
    --------------------------------------------------------------------------
-   Attendue explicitement au BTS SIO. Peu d'étudiants la soignent :
-   c'est un vrai différenciateur à l'oral.
+   Attendue explicitement au BTS SIO, et un vrai différenciateur à l'oral.
 
-   Sois précis sur les sources. "Je regarde des vidéos YouTube" ne vaut rien ;
-   "Je suis les bulletins du CERT-FR" vaut beaucoup.
+   Pour chaque sujet :
+     sujet    → le titre de la carte
+     actus    → les actualités et les notions suivies. Pour chacune : titre,
+                date, texte (une ou deux phrases), source (le nom du site) et
+                url (la page d'origine). Pas d'actualité sans source.
+     metier   → ce que le sujet change pour un technicien systèmes et réseaux
+     certifs  → les titres liés au sujet, écrits EXACTEMENT comme dans
+                CERTIFICATIONS. Un titre inconnu n'est pas affiché.
+     sources  → les autres sites que tu consultes vraiment
+     retiens  → tes mots à toi. Tant que la ligne commence par « TODO: »,
+                elle reste invisible sur le site.
    ========================================================================== */
 
 const VEILLE = [
   {
-    sujet: "Cybersécurité et vulnérabilités",
-    sources: [
-      "Bulletins d'actualité du CERT-FR (cert.ssi.gouv.fr)",
-      "TODO: ajoute une deuxième source que tu consultes vraiment"
+    sujet: "Cybersécurité",
+    actus: [
+      {
+        titre: "Gemini Titanium, une IA réservée à la cyberdéfense",
+        date: "16 décembre 2026",
+        texte: "Google présente un modèle conçu pour trouver des failles et aider à les corriger. L'accès est limité à des partenaires vérifiés, car le même outil pourrait servir à attaquer.",
+        source: "Blog Google",
+        url: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/"
+      },
+      {
+        titre: "AWS donne une identité propre aux agents IA",
+        date: "1er décembre 2026",
+        texte: "Annoncé pendant re:Invent, en préversion : chaque agent ou programme reçoit sa propre identité, utilisable dans les règles d'accès IAM et visible dans les journaux.",
+        source: "AWS",
+        url: "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-agent-workload-identity/"
+      },
+      {
+        titre: "Zero Trust : ne plus faire confiance par défaut",
+        date: "Guide de juin 2025",
+        texte: "Être sur le réseau interne ne suffit plus : chaque accès est contrôlé. Pour l'ANSSI, ce modèle complète la défense en profondeur, il ne la remplace pas.",
+        source: "ANSSI (PDF)",
+        url: "https://cyber.gouv.fr/sites/default/files/document/anssi-fondamentaux-zero-trust-v1.0.pdf"
+      },
+      {
+        titre: "CyberEDAntilles : former à la cybersécurité aux Antilles",
+        date: "Projet régional",
+        texte: "Porté par l'Université des Antilles, le projet développe les compétences en cybersécurité en Guadeloupe et en Martinique.",
+        source: "Université des Antilles",
+        url: "https://uapod.univ-antilles.fr/cyberedantilles/"
+      }
     ],
+    metier: "Appliquer vite les correctifs, donner le minimum de droits et garder les journaux : ces réflexes comptent d'autant plus que l'IA accélère la recherche de failles.",
+    certifs: ["Introduction to Cybersecurity"],
+    sources: ["Bulletins d'actualité du CERT-FR (cert.ssi.gouv.fr)"],
     retiens: "TODO: en deux phrases, une chose concrète apprise récemment grâce à cette veille — par exemple une faille qui t'a fait changer ta façon de configurer quelque chose."
   },
   {
-    sujet: "Cloud et hébergement",
+    sujet: "Réseaux",
+    actus: [
+      {
+        titre: "Ethernet à l'échelle des grands centres d'IA",
+        date: "Octobre 2026",
+        texte: "NVIDIA décrit un réseau Ethernet découpé en plusieurs plans parallèles : si un lien tombe, le matériel bascule le trafic sur les autres. Ce sont les résultats du constructeur lui-même.",
+        source: "arXiv (article de NVIDIA)",
+        url: "https://arxiv.org/abs/2605.21187"
+      },
+      {
+        titre: "TCP : un transport fiable",
+        date: "Norme RFC 9293",
+        texte: "TCP établit une connexion, numérote les données et renvoie ce qui s'est perdu. Il sert au web, au courrier électronique et à SSH.",
+        source: "RFC Editor",
+        url: "https://www.rfc-editor.org/rfc/rfc9293"
+      },
+      {
+        titre: "UDP : un transport rapide",
+        date: "Norme RFC 768",
+        texte: "UDP envoie sans connexion ni accusé de réception. Il sert aux requêtes DNS, au DHCP et à la voix, où attendre un renvoi coûterait plus cher qu'une perte.",
+        source: "RFC Editor",
+        url: "https://www.rfc-editor.org/rfc/rfc768"
+      }
+    ],
+    metier: "La taille change, les principes restent : redondance, bascule automatique et choix du bon protocole se retrouvent dans un réseau d'entreprise comme dans un centre de données.",
+    certifs: [
+      "Networking Basics (Notions de base sur les réseaux)",
+      "Introduction to Packet Tracer",
+      "Exploring Networking with Cisco Packet Tracer",
+      "Exploring Internet of Things with Cisco Packet Tracer"
+    ],
+    sources: [],
+    retiens: "TODO: ce que tu en retires, avec tes mots."
+  },
+  {
+    sujet: "Systèmes et cloud",
+    actus: [
+      {
+        titre: "Windows Server bientôt géré dans Intune",
+        date: "Novembre 2026",
+        texte: "Microsoft teste la gestion des serveurs Windows dans le même outil que les postes de travail. C'est une préversion, à ne pas utiliser en production.",
+        source: "Microsoft Tech Community",
+        url: "https://techcommunity.microsoft.com/blog/intunecustomersuccess/manage-windows-servers-alongside-pcs-with-microsoft-intune/4572643"
+      },
+      {
+        titre: "Data centers d'Orange et souveraineté",
+        date: "Juillet 2026",
+        texte: "Orange et Morrison projettent une coentreprise autour de cinq data centers en France. Orange y voit un gain de souveraineté ; le syndicat CFE-CGC Orange le conteste.",
+        source: "Orange",
+        url: "https://www.orange.com/en/press-release/orange-et-morrison-annoncent-un-projet-de-creation-de-coentreprise-de-data-centers-pour-renforcer-la-souverainete-numerique-de-leurope-486247-486247"
+      },
+      {
+        titre: "Ubuntu 26.04 LTS disponible dans le cloud",
+        date: "23 avril 2026",
+        texte: "La nouvelle version à support long d'Ubuntu est proposée en images prêtes à l'emploi chez AWS, Microsoft Azure et Google Cloud.",
+        source: "Canonical",
+        url: "https://canonical.com/blog/canonical-releases-ubuntu-26-04-lts-resolute-raccoon"
+      },
+      {
+        titre: "Kubernetes : choisir où tournent les pods",
+        date: "Documentation officielle",
+        texte: "Des étiquettes et des règles d'affinité placent chaque application sur le bon serveur, ou répartissent ses copies pour résister à une panne.",
+        source: "Kubernetes",
+        url: "https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/"
+      }
+    ],
+    metier: "Serveurs locaux et cloud se gèrent de plus en plus avec les mêmes outils. Il faut savoir où sont les données, qui les administre et combien de temps le système reçoit des correctifs.",
+    certifs: [
+      "Présentation de l'infrastructure cloud : décrire les concepts cloud",
+      "Décrire le cloud computing",
+      "Décrire les avantages de l'utilisation des services cloud",
+      "Décrire les types de services cloud",
+      "Décrire les principaux composants architecturaux d'Azure",
+      "Prise en main de FinOps",
+      "Official Practice Question Set : AWS Certified Cloud Practitioner (CLF-C02)",
+      "Exam Prep Plan Overview : AWS Certified Cloud Practitioner (CLF-C02)"
+    ],
     sources: [
       "AWS Skill Builder — parcours Cloud Practitioner",
       "Microsoft Learn — parcours infrastructure cloud"
@@ -1447,8 +1560,52 @@ const VEILLE = [
     retiens: "TODO: pourquoi tu suis ce sujet, et ce que ça change concrètement pour un administrateur réseau aujourd'hui."
   },
   {
-    sujet: "TODO: ton troisième sujet",
-    sources: ["TODO: source 1", "TODO: source 2"],
-    retiens: "TODO: ce que tu en retires."
+    sujet: "Intelligence artificielle",
+    actus: [
+      {
+        titre: "GPT-6.3 Astra et GPT-Ada chez Microsoft",
+        date: "21 décembre 2026",
+        texte: "GPT-6.3 Astra est ouvert à tous les clients de Microsoft Foundry. GPT-Ada reste en préversion privée, sur demande.",
+        source: "Blog Microsoft Azure",
+        url: "https://azure.microsoft.com/en-us/blog/gpt-ada-joins-6-3-astra-in-microsoft-foundry-frontier-intelligence-for-the-worlds-hardest-problems-from-the-cloud-customers-trust/"
+      },
+      {
+        titre: "Claude Fable 5.2 et Mythos 5.2",
+        date: "9 novembre 2026",
+        texte: "Anthropic ouvre Fable 5.2 au public et réserve Mythos 5.2 à des organisations vérifiées, notamment en cybersécurité.",
+        source: "CNBC",
+        url: "https://www.cnbc.com/2026/11/09/anthropic-claude-fable-5-2-mythos-5-2.html"
+      },
+      {
+        titre: "Gemini 4 Argon accessible au public",
+        date: "13 octobre 2026",
+        texte: "D'abord réservé à des équipes de cyberdéfense, le modèle de Google arrive dans l'application Gemini pour les abonnés payants.",
+        source: "Blog Google",
+        url: "https://blog.google/innovation-and-ai/products/gemini-app/gemini-4-argon-availability/"
+      }
+    ],
+    metier: "Un point commun : les modèles les plus puissants en cybersécurité sont d'abord réservés à des utilisateurs contrôlés. Dans une entreprise aussi, il faut décider qui utilise l'IA, avec quelles données et avec quelle relecture.",
+    certifs: [
+      "Directing Agents",
+      "Introduction to Grok Bot",
+      "n8n Quickstart (QS101)",
+      "Apply AI at Work Pathway Completion",
+      "Agents and Workflows",
+      "Applied AI Foundations",
+      "AI Foundations",
+      "Building effective human-agent teams (beta)",
+      "Claude Code 101 (badge Claude Academy)",
+      "Claude 101",
+      "AI Fluency: Framework & Foundations",
+      "AI Fluency for Students",
+      "Introduction à l'IA responsable",
+      "Présentation de l'IA générative",
+      "Présentation des concepts de l'IA",
+      "Présentation de l'IA et des agents génératifs",
+      "Analyser du texte avec la langue Azure dans Les outils Foundry",
+      "Développer un agent d'analyse de texte avec le serveur MCP du langage Azure"
+    ],
+    sources: [],
+    retiens: "TODO: ce que tu en retires, avec tes mots."
   }
 ];
